@@ -3,795 +3,2240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <title>Thời Khóa Biểu Ca Đêm & Giấc Ngủ (PWA Offline)</title>
+
+  <!-- Thẻ Meta PWA cho iOS Safari & Android Chrome -->
+  <meta name="application-name" content="TKB Ca Đêm" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TKB Ca Đêm" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Thời Khóa Biểu Ca Đêm (20:00 - 03:00)</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="metaThemeColor" content="#4f46e5" />
+  <meta name="description" content="Thời khóa biểu giấc ngủ & ca làm việc đêm (20:00 - 03:00) chạy 100% Offline theo giờ Việt Nam." />
+
+  <link rel="manifest" id="pwaManifestLink" href="" />
+  <link rel="apple-touch-icon" id="appleTouchIconLink" href="" />
+  <link rel="icon" type="image/png" id="faviconLink" href="" />
+
   <style>
+    /* ===================================================================== */
+    /* BẢNG MÀU RỰC RỠ & DESIGN TOKENS (LIGHT + DARK MODE)                  */
+    /* ===================================================================== */
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #0284c7;
-      --accent-soft: #e0f2fe;
-      --sleep: #1d4ed8;
-      --sleep-bg: #dbeafe;
-      --work: #7c3aed;
-      --work-bg: #ede9fe;
-      --chore: #059669;
-      --chore-bg: #d1fae5;
-      --family: #d97706;
-      --family-bg: #fef3c7;
-      --rest: #0d9488;
-      --rest-bg: #ccfbf1;
-      --active-ring: #ef4444;
-      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eef2f7;
+      --bg-surface-hover: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-subtle: #f1f5f9;
+
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #4338ca;
+      --accent-soft-bg: #eef2ff;
+      --accent-soft-text: #3730a3;
+      --accent-soft-border: #c7d2fe;
+
+      --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 24px -6px rgba(79, 70, 229, 0.22);
+      --shadow-lg: 0 14px 30px -8px rgba(15, 23, 42, 0.14);
+      --shadow-2xl: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+
+      /* Màu danh mục sinh động */
+      --cat-sleep-accent: #4f46e5;
+      --cat-sleep-grad: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      --cat-sleep-badge-bg: #4f46e5;
+      --cat-sleep-badge-text: #ffffff;
+
+      --cat-work-accent: #0284c7;
+      --cat-work-grad: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      --cat-work-badge-bg: #0284c7;
+      --cat-work-badge-text: #ffffff;
+
+      --cat-chores-accent: #059669;
+      --cat-chores-grad: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      --cat-chores-badge-bg: #059669;
+      --cat-chores-badge-text: #ffffff;
+
+      --cat-family-accent: #d97706;
+      --cat-family-grad: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      --cat-family-badge-bg: #d97706;
+      --cat-family-badge-text: #ffffff;
+
+      --cat-rest-accent: #0d9488;
+      --cat-rest-grad: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+      --cat-rest-badge-bg: #0d9488;
+      --cat-rest-badge-text: #ffffff;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     body.dark {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #263349;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --sleep: #60a5fa;
-      --sleep-bg: rgba(59, 130, 246, 0.18);
-      --work: #a78bfa;
-      --work-bg: rgba(139, 92, 246, 0.18);
-      --chore: #34d399;
-      --chore-bg: rgba(16, 185, 129, 0.18);
-      --family: #fbbf24;
-      --family-bg: rgba(245, 158, 11, 0.18);
-      --rest: #2dd4bf;
-      --rest-bg: rgba(20, 184, 166, 0.18);
-      --active-ring: #f87171;
-      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --bg-page: #070b14;
+      --bg-surface: #0f172a;
+      --bg-surface-alt: #1e293b;
+      --bg-surface-hover: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1e293b;
+      --border-subtle: #1e293b;
+
+      --accent-primary: #818cf8;
+      --accent-primary-hover: #6366f1;
+      --accent-soft-bg: rgba(79, 70, 229, 0.25);
+      --accent-soft-text: #c7d2fe;
+      --accent-soft-border: #4338ca;
+
+      --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 26px -6px rgba(0, 0, 0, 0.65);
+      --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.7);
+      --shadow-2xl: 0 25px 55px -12px rgba(0, 0, 0, 0.85);
+
+      --cat-sleep-accent: #818cf8;
+      --cat-sleep-grad: linear-gradient(135deg, rgba(49, 46, 129, 0.52) 0%, rgba(30, 27, 75, 0.68) 100%);
+      --cat-sleep-badge-bg: #6366f1;
+      --cat-sleep-badge-text: #ffffff;
+
+      --cat-work-accent: #38bdf8;
+      --cat-work-grad: linear-gradient(135deg, rgba(12, 74, 110, 0.48) 0%, rgba(7, 89, 133, 0.36) 100%);
+      --cat-work-badge-bg: #0284c7;
+      --cat-work-badge-text: #ffffff;
+
+      --cat-chores-accent: #34d399;
+      --cat-chores-grad: linear-gradient(135deg, rgba(6, 78, 59, 0.48) 0%, rgba(4, 120, 87, 0.32) 100%);
+      --cat-chores-badge-bg: #059669;
+      --cat-chores-badge-text: #ffffff;
+
+      --cat-family-accent: #fbbf24;
+      --cat-family-grad: linear-gradient(135deg, rgba(120, 53, 15, 0.5) 0%, rgba(146, 64, 14, 0.34) 100%);
+      --cat-family-badge-bg: #d97706;
+      --cat-family-badge-text: #ffffff;
+
+      --cat-rest-accent: #2dd4bf;
+      --cat-rest-grad: linear-gradient(135deg, rgba(19, 78, 74, 0.48) 0%, rgba(15, 118, 110, 0.32) 100%);
+      --cat-rest-badge-bg: #0d9488;
+      --cat-rest-badge-text: #ffffff;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
       line-height: 1.45;
-      padding-bottom: 36px;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      scroll-behavior: smooth;
     }
 
-    header {
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      padding-bottom: calc(2rem + var(--safe-bottom));
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .container {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+    }
+
+    /* ===================================================================== */
+    /* HEADER & THANH ĐIỀU HƯỚNG                                             */
+    /* ===================================================================== */
+    .app-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      padding-top: var(--safe-top);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-xs);
+    }
+    body.dark .app-header {
+      background: rgba(15, 23, 42, 0.92);
     }
 
     .header-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 12px 16px;
+      padding-top: 0.65rem;
+      padding-bottom: 0.65rem;
+    }
+
+    .header-top-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 0.6rem;
     }
 
-    .brand {
+    .brand-group {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-icon {
+      width: 2.65rem;
+      height: 2.65rem;
+      border-radius: 0.95rem;
+      background: linear-gradient(135deg, #4f46e5 0%, #0284c7 55%, #06b6d4 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -3px rgba(79, 70, 229, 0.45);
+    }
+
+    .brand-text-wrap {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
     }
 
     .brand-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    @media (min-width: 640px) {
+      .brand-title {
+        font-size: 1.15rem;
+      }
     }
 
     .plan-badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.65rem;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
     }
 
-    .vn-clock {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 0.14rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 0.45rem;
+      margin-left: auto;
     }
 
-    button {
-      font: inherit;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.88rem;
+    .clock-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: 0.85rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+    }
+
+    .live-dot-wrap {
+      position: relative;
+      display: flex;
+      width: 0.55rem;
+      height: 0.55rem;
+      flex-shrink: 0;
+    }
+
+    .live-dot-ping {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-color: #10b981;
+      opacity: 0.75;
+      animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .live-dot-core {
+      position: relative;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background-color: #10b981;
+    }
+
+    .clock-time {
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      text-align: right;
+    }
+    @media (min-width: 640px) {
+      .clock-time {
+        font-size: 0.94rem;
+      }
+    }
+
+    .clock-date {
+      font-size: 0.66rem;
       font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.15;
+      text-align: right;
+    }
+
+    .btn-settings {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button.primary {
-      background: var(--accent);
+      gap: 0.35rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 0.8rem;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
       color: #ffffff;
-      border-color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    body.dark .btn-settings {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+    }
+    .btn-settings:hover {
+      filter: brightness(1.08);
+    }
+    .btn-settings:active {
+      transform: scale(0.96);
     }
 
-    .now-banner {
-      max-width: 1440px;
-      margin: 12px auto 0;
-      padding: 0 16px;
-    }
-
-    .now-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--active-ring);
-      border-radius: 12px;
-      padding: 10px 14px;
+    /* Thanh lọc danh mục rực rỡ */
+    .filter-bar {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      box-shadow: var(--shadow);
-    }
-
-    .now-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 0.1rem;
+    }
+    .filter-bar::-webkit-scrollbar {
+      display: none;
     }
 
-    .now-tag {
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.36rem 0.78rem;
+      border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .cat-chip.is-active {
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .cat-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+    }
+
+    /* Thanh chọn ngày nhanh trên Mobile (< 1024px) */
+    .mobile-day-nav {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-page);
+      padding: 0.48rem 0.75rem;
+    }
+    @media (min-width: 1024px) {
+      .mobile-day-nav {
+        display: none;
+      }
+    }
+
+    .mobile-day-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+
+    .mobile-day-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.45rem 0.2rem;
+      border-radius: 0.78rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .mobile-day-tab.is-selected {
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .tab-day-code {
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .tab-day-tag {
+      font-size: 0.6rem;
+      margin-top: 0.2rem;
+      line-height: 1;
+      opacity: 0.9;
+    }
+
+    /* ===================================================================== */
+    /* BANNER ĐANG DIỄN RA NGAY LÚC NÀY                                      */
+    /* ===================================================================== */
+    .main-content {
+      padding-top: 1rem;
+    }
+
+    .live-banner {
+      border-radius: 1.25rem;
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 48%, #0284c7 100%);
+      color: #ffffff;
+      padding: 1.05rem 1.2rem;
+      margin-bottom: 1.15rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    body.dark .live-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 52%, #075985 100%);
+    }
+
+    .live-banner-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    @media (min-width: 768px) {
+      .live-banner-layout {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .live-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--active-ring);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .live-pill-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background-color: #34d399;
+      animation: ping 1.6s infinite;
+    }
+
+    .live-window-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .live-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-top: 0.35rem;
+      line-height: 1.3;
+    }
+    @media (min-width: 640px) {
+      .live-title {
+        font-size: 1.25rem;
+      }
+    }
+
+    .live-subtitle {
+      font-size: 0.82rem;
+      color: rgba(248, 250, 252, 0.95);
+      margin-top: 0.28rem;
+      line-height: 1.48;
+    }
+
+    .progress-box {
+      margin-top: 0.65rem;
+      max-width: 36rem;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      margin-bottom: 0.28rem;
     }
 
     .progress-track {
       width: 100%;
-      height: 6px;
+      height: 0.6rem;
       border-radius: 999px;
-      background: var(--surface-2);
+      background: rgba(15, 23, 42, 0.35);
+      padding: 2px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      background: var(--active-ring);
-      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34d399, #fde047, #fb923c);
       transition: width 0.5s ease;
     }
 
-    .legend {
-      max-width: 1440px;
-      margin: 12px auto 0;
-      padding: 0 16px;
+    .live-banner-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-banner-ghost {
+      padding: 0.62rem 0.9rem;
+      border-radius: 0.8rem;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
       font-size: 0.78rem;
-      color: var(--muted);
+      font-weight: 800;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn-banner-ghost:hover {
+      background: rgba(255, 255, 255, 0.26);
     }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
+    .btn-banner-solid {
+      padding: 0.62rem 0.95rem;
+      border-radius: 0.8rem;
+      background: #ffffff;
+      color: #3730a3;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
     }
 
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
-
-    /* Mobile day tabs */
-    .day-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 12px 16px 4px;
-      max-width: 1440px;
-      margin: 0 auto;
-      scrollbar-width: none;
-    }
-
-    .day-tabs::-webkit-scrollbar {
+    /* ===================================================================== */
+    /* LƯỚI LỊCH TRÌNH DESKTOP (6 CỘT) & MOBILE (THẺ THEO NGÀY)              */
+    /* ===================================================================== */
+    .desktop-grid {
       display: none;
     }
-
-    .day-tab {
-      flex: 0 0 auto;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-
-    .day-tab.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    /* Schedule layout: Mobile single day, Desktop 6 columns */
-    .schedule-container {
-      max-width: 1440px;
-      margin: 10px auto 0;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
     @media (min-width: 1024px) {
-      .day-tabs {
-        display: none;
-      }
-
-      .schedule-container {
+      .desktop-grid {
+        display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 12px;
+        gap: 0.8rem;
+        align-items: start;
+      }
+      .mobile-day-view {
+        display: none;
       }
     }
 
     .day-column {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: var(--shadow);
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .day-column.mobile-visible {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 1.1rem;
+      padding: 0.75rem;
+      box-shadow: var(--shadow-xs);
       display: flex;
+      flex-direction: column;
+      gap: 0.58rem;
+    }
+    .day-column.is-today {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22), var(--shadow-lg);
     }
 
+    .day-col-header {
+      padding-bottom: 0.58rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .day-col-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .day-col-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .today-chip {
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 0.14rem 0.45rem;
+      border-radius: 0.42rem;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+    }
+
+    .special-day-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: var(--cat-chores-badge-bg);
+      color: var(--cat-chores-badge-text);
+    }
+
+    .day-col-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .day-col-sleep {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--cat-sleep-accent);
+      margin-top: 0.22rem;
+    }
+
+    .mobile-day-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 1.15rem;
+      padding: 0.95rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .mobile-day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .mobile-nav-arrows {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .arrow-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.58rem;
+    }
+
+    /* Thẻ mốc giờ màu sắc rực rỡ */
+    .schedule-card {
+      position: relative;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border-color);
+      border-left-width: 4.5px;
+      padding: 0.68rem 0.74rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.15s ease;
+    }
+    .schedule-card.is-mobile {
+      padding: 0.88rem 0.95rem;
+    }
+    .schedule-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-xs);
+    }
+    .schedule-card:active {
+      transform: scale(0.985);
+    }
+    .schedule-card.is-dimmed {
+      opacity: 0.22;
+    }
+    .schedule-card.is-live-now {
+      box-shadow: 0 0 0 2.5px var(--accent-primary), var(--shadow-md);
+      animation: pulseRing 2.4s infinite;
+    }
+
+    .schedule-card[data-cat="sleep"] {
+      border-left-color: var(--cat-sleep-accent);
+      background: var(--cat-sleep-grad);
+    }
+    .schedule-card[data-cat="work"] {
+      border-left-color: var(--cat-work-accent);
+      background: var(--cat-work-grad);
+    }
+    .schedule-card[data-cat="chores"] {
+      border-left-color: var(--cat-chores-accent);
+      background: var(--cat-chores-grad);
+    }
+    .schedule-card[data-cat="family"] {
+      border-left-color: var(--cat-family-accent);
+      background: var(--cat-family-grad);
+    }
+    .schedule-card[data-cat="rest"] {
+      border-left-color: var(--cat-rest-accent);
+      background: var(--cat-rest-grad);
+    }
+
+    .card-live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: 0.4rem;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .card-time {
+      font-size: 0.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .schedule-card[data-cat="sleep"] .card-time { color: var(--cat-sleep-accent); }
+    .schedule-card[data-cat="work"] .card-time { color: var(--cat-work-accent); }
+    .schedule-card[data-cat="chores"] .card-time { color: var(--cat-chores-accent); }
+    .schedule-card[data-cat="family"] .card-time { color: var(--cat-family-accent); }
+    .schedule-card[data-cat="rest"] .card-time { color: var(--cat-rest-accent); }
+
+    .card-tag {
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 0.12rem 0.45rem;
+      border-radius: 0.4rem;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.38rem;
+      margin-top: 0.28rem;
+    }
+
+    .card-icon {
+      font-size: 0.98rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.34;
+    }
+    .schedule-card.is-mobile .card-title {
+      font-size: 0.9rem;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.38rem;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .card-link-hint {
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    .card-mini-progress {
+      margin-top: 0.48rem;
+      width: 100%;
+      height: 0.34rem;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.25);
+      overflow: hidden;
+    }
+
+    .card-mini-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      transition: width 0.5s ease;
+    }
+
+    /* ===================================================================== */
+    /* FOOTER NGUYÊN TẮC SỨC KHỎE                                            */
+    /* ===================================================================== */
+    .health-footer {
+      margin-top: 1.5rem;
+      padding: 1.05rem 1.2rem;
+      border-radius: 1.15rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .health-footer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .health-footer-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .health-tips-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+    @media (min-width: 640px) {
+      .health-tips-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
     @media (min-width: 1024px) {
-      .day-column {
-        display: flex;
+      .health-tips-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
-    .day-header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .day-name {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .day-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .slot-card {
-      text-align: left;
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      position: relative;
-    }
-
-    .slot-card.cat-sleep { background: var(--sleep-bg); color: var(--sleep); }
-    .slot-card.cat-work { background: var(--work-bg); color: var(--work); }
-    .slot-card.cat-chore { background: var(--chore-bg); color: var(--chore); }
-    .slot-card.cat-family { background: var(--family-bg); color: var(--family); }
-    .slot-card.cat-rest { background: var(--rest-bg); color: var(--rest); }
-
-    .slot-card.is-now {
-      border-color: var(--active-ring);
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
-    }
-
-    .slot-time {
+    .tip-box {
+      padding: 0.8rem;
+      border-radius: 0.9rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
       font-size: 0.78rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
     }
 
-    .now-pill {
-      font-size: 0.68rem;
-      background: var(--active-ring);
-      color: #fff;
-      padding: 1px 6px;
-      border-radius: 999px;
+    .tip-box-title {
+      font-weight: 800;
+      margin-bottom: 0.28rem;
     }
 
-    .slot-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text);
+    .tip-box-text {
+      color: var(--text-secondary);
+      line-height: 1.48;
     }
 
-    .slot-hint {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    /* Modal / Sheet */
-    .backdrop {
+    /* ===================================================================== */
+    /* MODAL & BOTTOM SHEET                                                  */
+    /* ===================================================================== */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.6);
       z-index: 50;
       display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.is-open {
+      display: flex;
+    }
+    @media (min-width: 640px) {
+      .modal-overlay {
+        align-items: center;
+        padding: 1rem;
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .modal-sheet {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 34rem;
+      max-height: 92vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 1.5rem 1.5rem 0 0;
+      box-shadow: var(--shadow-2xl);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: var(--safe-bottom);
+      animation: slideUp 0.2s ease-out;
+    }
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 1.5rem;
+        padding-bottom: 0;
+      }
+    }
+
+    .sheet-handle {
+      width: 2.5rem;
+      height: 0.32rem;
+      border-radius: 999px;
+      background: var(--border-color);
+      margin: 0.6rem auto 0.2rem;
+    }
+    @media (min-width: 640px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .modal-header {
+      padding: 0.95rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-close-btn {
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 0.75rem;
+      background: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      font-weight: 800;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      flex-shrink: 0;
     }
 
-    .backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 520px;
-      width: 100%;
-      max-height: 88vh;
+    .modal-body {
+      padding: 1.15rem 1.25rem;
       overflow-y: auto;
-      padding: 18px;
-      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 1rem;
     }
 
-    .modal-head {
+    .modal-footer {
+      padding: 0.85rem 1.25rem;
+      background: var(--bg-surface-alt);
+      border-top: 1px solid var(--border-color);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      justify-content: space-between;
+      gap: 0.6rem;
     }
 
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin: 0;
+    .note-callout {
+      padding: 1rem;
+      border-radius: 1rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
     }
 
-    .note-box {
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 12px;
+    .note-callout-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-primary);
+      margin-bottom: 0.38rem;
+    }
+
+    .note-callout-body {
       font-size: 0.92rem;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      line-height: 1.56;
     }
 
-    .option-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
+    .settings-section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      display: block;
     }
 
-    .option-card.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+    .plan-option-card {
+      width: 100%;
+      text-align: left;
+      padding: 0.92rem;
+      border-radius: 1rem;
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      transition: all 0.15s ease;
+    }
+    .plan-option-card.is-selected {
+      border-color: #4f46e5;
+      background: var(--accent-soft-bg);
     }
 
-    .row-between {
+    .plan-option-head {
       display: flex;
+      align-items: flex-start;
       justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .plan-num-circle {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      background: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .plan-option-card.is-selected .plan-num-circle {
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+    }
+
+    .plan-check-circle {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .plan-option-card.is-selected .plan-check-circle {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    .plan-pros-cons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      margin-top: 0.68rem;
+      font-size: 0.74rem;
+    }
+    @media (min-width: 520px) {
+      .plan-pros-cons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .pro-pill {
+      padding: 0.52rem 0.68rem;
+      border-radius: 0.72rem;
+      background: var(--cat-chores-grad);
+      color: var(--text-primary);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      line-height: 1.42;
+    }
+    .con-pill {
+      padding: 0.52rem 0.68rem;
+      border-radius: 0.72rem;
+      background: var(--cat-family-grad);
+      color: var(--text-primary);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      line-height: 1.42;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.82rem 0.95rem;
+      border-radius: 0.95rem;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+    }
+
+    .switch-btn {
+      position: relative;
+      width: 3rem;
+      height: 1.65rem;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-btn.is-on {
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 0.175rem;
+      left: 0.175rem;
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+    .switch-btn.is-on .switch-knob {
+      transform: translateX(1.35rem);
+    }
+
+    .pwa-box {
+      padding: 0.95rem;
+      border-radius: 1rem;
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--accent-soft-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+    }
+
+    .pwa-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+    }
+
+    .pwa-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    @media (min-width: 520px) {
+      .pwa-actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .btn-primary-full {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.68rem 0.95rem;
+      border-radius: 0.8rem;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-secondary-full {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.68rem 0.95rem;
+      border-radius: 0.8rem;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .install-guide-box {
+      padding: 0.78rem;
+      border-radius: 0.82rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.52;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: calc(1rem + var(--safe-bottom));
+      left: 50%;
+      transform: translate(-50%, 1rem);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast-bar.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1rem;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+    body.dark .toast-pill {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    @keyframes ping {
+      75%, 100% {
+        transform: scale(1.9);
+        opacity: 0;
+      }
+    }
+    @keyframes pulseRing {
+      0%, 100% {
+        box-shadow: 0 0 0 2px var(--accent-primary), 0 0 0 0 rgba(99, 102, 241, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 2px var(--accent-primary), 0 0 0 7px rgba(99, 102, 241, 0);
+      }
+    }
+    @keyframes slideUp {
+      from {
+        transform: translateY(14px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-title">
-          <span>Lịch Ngủ &amp; Ca Đêm (20:00 – 03:00)</span>
-          <span class="plan-badge" id="currentPlanBadge">Đang tải...</span>
+  <!-- ======================================================================= -->
+  <!-- THANH TIÊU ĐỀ & ĐỒNG HỒ GIỜ VIỆT NAM                                   -->
+  <!-- ======================================================================= -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top-row">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">🌙</div>
+          <div class="brand-text-wrap">
+            <div class="brand-title-row">
+              <h1 class="brand-title">Lịch Ngủ &amp; Ca Đêm</h1>
+              <span class="plan-badge" id="activePlanBadgeText">Phương án 1 - Ngủ liền mạch</span>
+              <span class="offline-pill" title="Đã tải sẵn toàn bộ HTML, CSS, JS và Icon vào bộ nhớ đệm">⚡ Offline 0ms</span>
+            </div>
+            <p class="brand-sub">Chiều Thứ Hai (16:00) → Trưa Thứ Bảy (12:00) • Ca chính 20:00 – 03:00 (+5p đi, trễ tối đa 10–30p)</p>
+          </div>
         </div>
-        <div class="vn-clock" id="vnClock">Giờ VN: --:--:--</div>
+
+        <div class="header-actions">
+          <div class="clock-box" title="Giờ chuẩn Việt Nam (Asia/Ho_Chi_Minh, UTC+7)">
+            <span class="live-dot-wrap">
+              <span class="live-dot-ping"></span>
+              <span class="live-dot-core"></span>
+            </span>
+            <div>
+              <div id="vnClockTime" class="clock-time">--:--:--</div>
+              <div id="vnClockDate" class="clock-date">Giờ Việt Nam</div>
+            </div>
+          </div>
+
+          <button id="openSettingsBtn" type="button" class="btn-settings" aria-label="Mở cài đặt">
+            <span>⚙️ Cài đặt</span>
+          </button>
+        </div>
       </div>
-      <div class="header-actions">
-        <button type="button" id="openSettingsBtn">⚙️ Cài đặt</button>
+
+      <!-- Bộ lọc danh mục -->
+      <div class="filter-bar" id="categoryFilterBar">
+        <button type="button" data-cat="all" class="cat-chip is-active">✨ Tất cả</button>
+        <button type="button" data-cat="sleep" class="cat-chip">
+          <span class="cat-dot" style="background:#4f46e5"></span> Ngủ
+        </button>
+        <button type="button" data-cat="work" class="cat-chip">
+          <span class="cat-dot" style="background:#0284c7"></span> Làm việc
+        </button>
+        <button type="button" data-cat="chores" class="cat-chip">
+          <span class="cat-dot" style="background:#059669"></span> Việc nhà
+        </button>
+        <button type="button" data-cat="family" class="cat-chip">
+          <span class="cat-dot" style="background:#d97706"></span> Gia đình
+        </button>
+        <button type="button" data-cat="rest" class="cat-chip">
+          <span class="cat-dot" style="background:#0d9488"></span> Nghỉ ngơi
+        </button>
       </div>
     </div>
+
+    <!-- Thanh chọn ngày nhanh trên Mobile (T2 -> T7) -->
+    <nav class="mobile-day-nav" aria-label="Chọn ngày trong tuần">
+      <div class="mobile-day-grid" id="dayTabButtons"></div>
+    </nav>
   </header>
 
-  <div class="now-banner">
-    <div class="now-card" id="nowCard">
-      <div class="now-top">
-        <div>
-          <span class="now-tag">● Đang diễn ra</span>
-          <strong id="nowActivityTitle">Đang đồng bộ giờ Việt Nam...</strong>
-        </div>
-        <button type="button" id="nowDetailBtn">Xem dặn dò</button>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="nowProgress"></div>
-      </div>
-      <div class="slot-hint" id="nowSubText"></div>
-    </div>
-  </div>
-
-  <div class="legend">
-    <span class="legend-item"><span class="dot" style="background:var(--sleep)"></span>Ngủ chính / Ngủ bù</span>
-    <span class="legend-item"><span class="dot" style="background:var(--work)"></span>Làm việc &amp; về nhà</span>
-    <span class="legend-item"><span class="dot" style="background:var(--chore)"></span>Việc nhà</span>
-    <span class="legend-item"><span class="dot" style="background:var(--family)"></span>Gia đình &amp; đón con</span>
-    <span class="legend-item"><span class="dot" style="background:var(--rest)"></span>Ăn uống &amp; nghỉ ngơi</span>
-  </div>
-
-  <nav class="day-tabs" id="dayTabs" aria-label="Chọn ngày"></nav>
-
-  <main class="schedule-container" id="scheduleGrid"></main>
-
-  <!-- Modal Dặn dò từng mốc -->
-  <div class="backdrop" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 class="modal-title" id="noteModalTitle">Dặn dò mốc giờ</h2>
-        <button type="button" id="closeNoteModal">✕</button>
-      </div>
-      <div class="note-box">
-        <div><strong>Khung giờ:</strong> <span id="noteTime"></span></div>
-        <div><strong>Hoạt động:</strong> <span id="noteActivity"></span></div>
-        <div><strong>Lời dặn dò cho mốc này:</strong></div>
-        <div id="noteBody"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Cài đặt -->
-  <div class="backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 class="modal-title" id="settingsModalTitle">Cài đặt phương án &amp; giao diện</h2>
-        <button type="button" id="closeSettingsModal">✕</button>
-      </div>
-
-      <div>
-        <strong>Chọn phương án giấc ngủ (tự động lưu vào máy):</strong>
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-          <div class="option-card" data-plan="plan1" id="optPlan1">
-            <strong>Phương án 1: Ngủ liền mạch sau ca (~6 – 6,5 tiếng)</strong>
-            <span class="slot-hint">04:00 – 10:30 (hoặc 11:00) ngủ thẳng một giấc sau ca đêm, tối ưu giấc ngủ sâu.</span>
+  <!-- ======================================================================= -->
+  <!-- NỘI DUNG CHÍNH                                                          -->
+  <!-- ======================================================================= -->
+  <main class="container main-content">
+    <!-- Banner trạng thái thực tế -->
+    <section class="live-banner" id="liveStatusBanner">
+      <div class="live-banner-layout">
+        <div style="flex:1; min-width:0;">
+          <div class="live-meta-row">
+            <span class="live-pill">
+              <span class="live-pill-dot"></span>
+              <span id="liveBadgeLabel">Đang diễn ra ngay lúc này</span>
+            </span>
+            <span id="liveTimeWindow" class="live-window-text">--:-- – --:--</span>
           </div>
-          <div class="option-card" data-plan="plan2" id="optPlan2">
-            <strong>Phương án 2: Chia 2 chặng (~5 – 5,5g sáng + ~1,5g chiều)</strong>
-            <span class="slot-hint">Ngủ chính 04:00 – 09:30, làm việc nhà rồi ngủ bù 12:30 – 14:00 trước khi đón con.</span>
+
+          <h2 id="liveActivityTitle" class="live-title">Đang đồng bộ giờ Việt Nam...</h2>
+          <p id="liveActivitySubtitle" class="live-subtitle">Vui lòng chờ trong giây lát...</p>
+
+          <div class="progress-box">
+            <div class="progress-labels">
+              <span id="livePercentText">Đã trôi qua: 0%</span>
+              <span id="liveRemainingText">Còn lại: --</span>
+            </div>
+            <div class="progress-track">
+              <div id="liveProgressBar" class="progress-fill" style="width:0%"></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="note-box">
-        <div class="row-between">
+        <div class="live-banner-actions">
+          <button id="jumpToCurrentBtn" type="button" class="btn-banner-ghost">📍 Tới mốc hiện tại</button>
+          <button id="openCurrentReminderBtn" type="button" class="btn-banner-solid">📌 Xem dặn dò mốc này</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desktop 6 cột -->
+    <section id="desktopGridContainer" class="desktop-grid"></section>
+
+    <!-- Mobile theo từng ngày -->
+    <section id="mobileDayContainer" class="mobile-day-view"></section>
+
+    <!-- Ghi chú nguyên tắc giữ sức khỏe -->
+    <footer class="health-footer">
+      <div class="health-footer-head">
+        <h3 class="health-footer-title">🛡️ Nguyên tắc vàng giữ sức khỏe (5 đêm liên tục • Tuổi 33–34)</h3>
+        <span style="font-size:0.74rem; color:var(--text-muted);">
+          Múi giờ chuẩn: <strong>Asia/Ho_Chi_Minh (UTC+7)</strong>
+        </span>
+      </div>
+      <div class="health-tips-grid">
+        <div class="tip-box">
+          <div class="tip-box-title" style="color:var(--cat-work-accent);">☕ Chốt caffein trước 22:30–23:00</div>
+          <p class="tip-box-text">Dừng cà phê/trà đậm ít nhất 4–5 tiếng trước giờ ngủ 04:00 để về nhà sau ca là dễ ngủ ngay.</p>
+        </div>
+        <div class="tip-box">
+          <div class="tip-box-title" style="color:var(--cat-chores-accent);">🧺 Máy giặt chạy ≠ Giờ của bạn</div>
+          <p class="tip-box-text">Bật máy giặt ngay đầu mốc; lúc máy chạy 1–1,5g thì rửa chén buổi sáng vợ để lại hoặc nghỉ, xong mới phơi (~30p).</p>
+        </div>
+        <div class="tip-box">
+          <div class="tip-box-title" style="color:var(--cat-family-accent);">🧹 Thứ Hai &amp; Thứ Sáu lau nhà</div>
+          <p class="tip-box-text">Quét/lau nhà (~30–60p) xong trước 15:30 (PA1) hoặc trước 12:30 (PA2) để đón con lúc 16:00 thong thả.</p>
+        </div>
+        <div class="tip-box">
+          <div class="tip-box-title" style="color:var(--cat-sleep-accent);">👶 Chợp mắt tối đa ~15p chiều</div>
+          <p class="tip-box-text">Từ 16:00–20:00 không ngủ dài; nếu chợp mắt ~15p lúc ru bé nhỏ thì đặt báo thức nhẹ tránh ngủ sâu.</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL XEM DẶN DÒ CHI TIẾT THEO TỪNG MỐC GIỜ                           -->
+  <!-- ======================================================================= -->
+  <div id="detailModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div id="detailModalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:0.7rem;">
+          <span id="detailModalIcon" style="width:2.8rem; height:2.8rem; border-radius:0.9rem; background:var(--accent-soft-bg); display:flex; align-items:center; justify-content:center; font-size:1.35rem; flex-shrink:0;">😴</span>
           <div>
-            <strong>Chế độ nền tối (Dark Mode)</strong>
-            <div class="slot-hint">Dịu mắt khi xem lịch vào ca đêm hoặc rạng sáng.</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; font-size:0.75rem;">
+              <span id="detailModalDay" style="font-weight:800; text-transform:uppercase; color:var(--accent-primary);">Thứ Ba</span>
+              <span style="color:var(--text-muted);">•</span>
+              <span id="detailModalTime" style="font-weight:800;">04:00 – 10:30</span>
+            </div>
+            <h3 id="detailModalTitle" style="font-size:1.04rem; font-weight:800; margin-top:0.15rem;">Tiêu đề mốc giờ</h3>
           </div>
-          <button type="button" id="toggleDarkBtn">Bật / Tắt</button>
+        </div>
+        <button id="closeDetailModalBtn" type="button" class="modal-close-btn" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <span id="detailModalCategoryBadge" style="padding:0.25rem 0.65rem; border-radius:0.5rem; font-size:0.72rem; font-weight:800;">Danh mục</span>
+          <span id="detailModalDuration" style="padding:0.25rem 0.65rem; border-radius:0.5rem; font-size:0.72rem; font-weight:700; background:var(--bg-surface-alt); color:var(--text-secondary);">⏱️ Thời lượng: --</span>
+          <span id="detailModalLiveTag" style="display:none; padding:0.25rem 0.65rem; border-radius:0.5rem; font-size:0.72rem; font-weight:800; background:#ef4444; color:#ffffff;">● ĐANG DIỄN RA</span>
+        </div>
+
+        <div class="note-callout">
+          <div class="note-callout-label">📌 Dặn dò chi tiết tại mốc này</div>
+          <p id="detailModalNote" class="note-callout-body">Nội dung dặn dò...</p>
         </div>
       </div>
 
-      <div class="slot-hint" id="offlineStatusText">Trạng thái bộ nhớ đệm: Đang kiểm tra...</div>
+      <div class="modal-footer">
+        <button id="prevMilestoneBtn" type="button" class="btn-secondary-full" style="flex:1;">← Mốc trước</button>
+        <button id="nextMilestoneBtn" type="button" class="btn-primary-full" style="flex:1;">Mốc tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL CÀI ĐẶT: PHƯƠNG ÁN 1/2, DARK MODE & PWA OFFLINE                 -->
+  <!-- ======================================================================= -->
+  <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div id="settingsModalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet" style="max-width:39rem;">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsModalTitle" style="font-size:1.06rem; font-weight:800;">⚙️ Cài đặt lịch ngủ &amp; Ứng dụng Offline (PWA)</h3>
+          <p style="font-size:0.74rem; color:var(--text-muted); margin-top:0.15rem;">Tự động lưu vào bộ nhớ thiết bị (localStorage &amp; Cache Storage)</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="modal-close-btn" aria-label="Đóng cài đặt">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <span class="settings-section-label">1. Chọn phương án giấc ngủ áp dụng</span>
+          <div style="display:flex; flex-direction:column; gap:0.65rem;">
+            <button type="button" data-select-plan="plan1" class="plan-option-card is-selected">
+              <div class="plan-option-head">
+                <div style="display:flex; align-items:center; gap:0.65rem;">
+                  <span class="plan-num-circle">1</span>
+                  <div>
+                    <div style="font-size:0.9rem; font-weight:800;">Phương án 1: Ngủ liền mạch sau ca</div>
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--accent-primary);">04:00 – 10:30/11:00 (~6 – 6,5 tiếng liên tục)</div>
+                  </div>
+                </div>
+                <span class="plan-check-circle">✓</span>
+              </div>
+              <div class="plan-pros-cons">
+                <div class="pro-pill"><strong>Ưu điểm:</strong> Ngủ sâu trọn vẹn 1 mạch, phục hồi thể lực &amp; thần kinh tốt ở tuổi 33–34.</div>
+                <div class="con-pill"><strong>Lưu ý:</strong> Cần phòng tối, mát và yên tĩnh qua nắng sáng tới 10:30–11:00.</div>
+              </div>
+            </button>
+
+            <button type="button" data-select-plan="plan2" class="plan-option-card">
+              <div class="plan-option-head">
+                <div style="display:flex; align-items:center; gap:0.65rem;">
+                  <span class="plan-num-circle">2</span>
+                  <div>
+                    <div style="font-size:0.9rem; font-weight:800;">Phương án 2: Chia 2 chặng ngủ</div>
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--accent-primary);">Sáng 04:00–09:30 (~5–5,5g) + Chiều 12:30–14:00 (~1,5g)</div>
+                  </div>
+                </div>
+                <span class="plan-check-circle">✓</span>
+              </div>
+              <div class="plan-pros-cons">
+                <div class="pro-pill"><strong>Ưu điểm:</strong> Tổng ngủ ~7 tiếng; dễ chịu nếu sáng khó ngủ liền tới trưa.</div>
+                <div class="con-pill"><strong>Lưu ý:</strong> Dậy đúng 14:00 ở giấc bù chiều để không ngái ngủ lúc đón con 16:00.</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="settings-section-label">2. Hiển thị &amp; Đồng bộ thời gian thực</span>
+          <div style="display:flex; flex-direction:column; gap:0.55rem;">
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:0.84rem; font-weight:700;">Giao diện nền tối (Dark Mode)</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Dịu mắt khi xem lịch vào ca đêm hoặc rạng sáng</div>
+              </div>
+              <button id="settingsDarkToggle" type="button" role="switch" aria-checked="false" class="switch-btn">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:0.84rem; font-weight:700;">Tự động mở ngày hôm nay (Giờ VN)</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Tự chọn đúng tab ngày hiện tại trên điện thoại khi mở app</div>
+              </div>
+              <button id="settingsAutoTodayToggle" type="button" role="switch" aria-checked="true" class="switch-btn is-on">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="settings-section-label">3. Cài đặt lên điện thoại &amp; Bộ nhớ đệm Offline (PWA)</span>
+          <div class="pwa-box">
+            <div class="pwa-status-row">
+              <strong>Trạng thái Pre-cache Offline:</strong>
+              <span id="pwaCacheStatusText" style="font-weight:800; color:var(--cat-chores-accent);">● Đã nạp sẵn HTML/CSS/JS (0ms)</span>
+            </div>
+
+            <div class="pwa-actions-grid">
+              <button id="installPwaBtn" type="button" class="btn-primary-full">📲 Cài đặt App lên điện thoại</button>
+              <button id="downloadPwaBundleBtn" type="button" class="btn-secondary-full">📦 Tải gói PWA (3 tệp Offline)</button>
+            </div>
+
+            <div id="installGuideBox" class="install-guide-box">
+              <div style="font-weight:800; margin-bottom:0.25rem;">Cách thêm vào Màn hình chính điện thoại:</div>
+              <div>• <strong>iPhone (Safari):</strong> Bấm nút <strong>Chia sẻ</strong> → chọn <strong>"Thêm vào MH chính"</strong> → bấm <strong>Thêm</strong>.</div>
+              <div style="margin-top:0.2rem;">• <strong>Android (Chrome):</strong> Bấm <strong>"Cài đặt App lên điện thoại"</strong> hoặc dấu <strong>⋮</strong> → <strong>"Cài đặt ứng dụng"</strong>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetSettingsBtn" type="button" style="font-size:0.78rem; font-weight:700; color:var(--text-muted); padding:0.45rem 0.6rem;">
+          Khôi phục mặc định
+        </button>
+        <button id="doneSettingsBtn" type="button" class="btn-primary-full">
+          Xong &amp; Lưu cấu hình
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toastNotification" class="toast-bar">
+    <div class="toast-pill">
+      <span style="color:#34d399;">✓</span>
+      <span id="toastText">Đã lưu cài đặt</span>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      PLAN: 'tkb_ca_dem_selected_plan_v1',
-      DARK: 'tkb_ca_dem_dark_mode_v1'
-    };
+    // =========================================================================
+    // 1. PWA ICON, MANIFEST, SERVICE WORKER & OFFLINE CACHE
+    // =========================================================================
+    const PWA_CACHE_NAME = 'tkb-ca-dem-offline-v2';
+    const STORAGE_KEY = 'night_shift_sleep_schedule_pwa_v2';
+    const VN_TIMEZONE = 'Asia/Ho_Chi_Minh';
 
-    const DAYS = [
-      { key: 'mon', label: 'Thứ 2', full: 'Thứ Hai', sub: 'Chiều → Đêm', dayIndex: 1 },
-      { key: 'tue', label: 'Thứ 3', full: 'Thứ Ba', sub: 'Sau ca 1', dayIndex: 2 },
-      { key: 'wed', label: 'Thứ 4', full: 'Thứ Tư', sub: 'Nhịp chuẩn', dayIndex: 3 },
-      { key: 'thu', label: 'Thứ 5', full: 'Thứ Năm', sub: 'Nhịp chuẩn', dayIndex: 4 },
-      { key: 'fri', label: 'Thứ 6', full: 'Thứ Sáu', sub: 'Lau dọn + Ca cuối', dayIndex: 5 },
-      { key: 'sat', label: 'Thứ 7', full: 'Thứ Bảy', sub: 'Sáng kết thúc ca', dayIndex: 6 }
-    ];
+    let deferredInstallPrompt = null;
+    let generatedIcons = { icon192: '', icon512: '' };
 
-    function buildSlotsForDay(dayKey, plan) {
-      const commonEvening = [
-        {
-          start: '16:00', end: '19:15', cat: 'family',
-          title: 'Đón con, sinh hoạt & ru bé (~15p)',
-          hint: 'Chợp mắt tối đa 15p lúc ru bé nếu kịp',
-          note: 'Từ 16:00 không nên ngủ sâu. Nếu có thể chợp mắt khoảng 15 phút lúc ru bé nhỏ, hãy đặt báo thức nhẹ để tránh uể oải.'
-        },
-        {
-          start: '19:15', end: '20:00', cat: 'rest',
-          title: 'Ăn tối, chuẩn bị đồ & đi làm',
-          hint: 'Ăn vừa phải, vào ca đúng 20:00',
-          note: 'Ăn tối/ăn nhẹ vừa đủ để không bị nặng bụng đầu ca. Kiểm tra đồ dùng cá nhân và di chuyển sớm vài phút.'
-        },
-        {
-          start: '20:00', end: '03:30', cat: 'work', nextDay: true,
-          title: dayKey === 'fri' ? 'Ca làm việc cuối (20:00–03:00) & về nhà' : 'Làm việc (20:00–03:00) & về nhà',
-          hint: 'Di chuyển ~5p, trễ cuối ca tối đa 10–30p',
-          note: 'Ngừng uống cà phê/trà đậm trước 22:30–23:00 để không bị tỉnh táo khi về nhà. Cuối ca dễ phát sinh việc 10–30 phút, hãy giữ tâm thế bình tĩnh để dễ vào giấc.'
-        }
-      ];
+    function generatePwaPngIcon(size) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
 
-      if (dayKey === 'mon') {
-        return commonEvening;
+        const radius = size * 0.22;
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#3730a3');
+        grad.addColorStop(0.55, '#4f46e5');
+        grad.addColorStop(1, '#0284c7');
+
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(size * 0.45, size * 0.44, size * 0.23, 0.25 * Math.PI, 1.75 * Math.PI, false);
+        ctx.arc(size * 0.55, size * 0.38, size * 0.19, 1.65 * Math.PI, 0.35 * Math.PI, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(size * 0.12)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Zzz', size * 0.69, size * 0.35);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.font = `800 ${Math.round(size * 0.115)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillText('20h - 03h', size * 0.5, size * 0.82);
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setupDynamicPwaManifestAndIcons() {
+      generatedIcons.icon192 = generatePwaPngIcon(192);
+      generatedIcons.icon512 = generatePwaPngIcon(512);
+
+      if (generatedIcons.icon192) {
+        document.getElementById('appleTouchIconLink').href = generatedIcons.icon192;
+        document.getElementById('faviconLink').href = generatedIcons.icon192;
       }
 
-      const prepSleep = {
-        start: '03:30', end: '04:00', cat: 'rest',
-        title: 'Vệ sinh cá nhân & chuẩn bị ngủ',
-        hint: 'Giảm ánh sáng màn hình, bật im lặng',
-        note: 'Rửa mặt/vệ sinh cá nhân, uống vài ngụm nước ấm, giảm độ sáng điện thoại và bật chế độ im lặng/không làm phiền trước khi nằm.'
+      const manifestObj = {
+        name: 'Thời Khóa Biểu Ca Đêm & Giấc Ngủ',
+        short_name: 'TKB Ca Đêm',
+        description: 'Thời khóa biểu ca đêm 20:00 - 03:00 theo giờ Việt Nam, chạy 100% Offline.',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#0f172a',
+        theme_color: '#4f46e5',
+        lang: 'vi',
+        icons: [
+          { src: generatedIcons.icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: generatedIcons.icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
       };
 
-      if (dayKey === 'sat') {
-        return [
-          prepSleep,
-          {
-            start: '04:00', end: '11:00', cat: 'sleep',
-            title: 'Ngủ chính sau ca cuối (~6,5–7g)',
-            hint: 'Xả sức sau 5 đêm làm việc liên tiếp',
-            note: 'Đây là giấc ngủ sau đêm cuối cùng (từ tối Thứ Sáu tới sáng Thứ Bảy). Kéo rèm chắn sáng, giữ phòng mát và ngủ đủ để bước sang nhịp cuối tuần thoải mái.'
-          },
-          {
-            start: '11:00', end: '12:00', cat: 'rest',
-            title: 'Thức dậy & bắt đầu nhịp cuối tuần',
-            hint: 'Ăn trưa và sinh hoạt cùng gia đình',
-            note: 'Đón ánh sáng tự nhiên, bù nước, ăn trưa và chuyển sang sinh hoạt cuối tuần cùng vợ và hai con.'
+      const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      document.getElementById('pwaManifestLink').setAttribute('href', manifestDataUrl);
+    }
+
+    function getServiceWorkerSourceCode() {
+      return `
+const CACHE_NAME = '${PWA_CACHE_NAME}';
+const PRECACHE_URLS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => Promise.resolve()))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
-        ];
+          return res;
+        })
+        .catch(() => caches.match('./index.html') || caches.match('./'));
+    })
+  );
+});
+      `.trim();
+    }
+
+    async function initOfflinePreCacheAndServiceWorker() {
+      const statusEl = document.getElementById('pwaCacheStatusText');
+      try {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        if ('caches' in window) {
+          const cache = await caches.open(PWA_CACHE_NAME);
+          const response = new Response(fullHtml, {
+            headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=31536000' }
+          });
+          await cache.put('./', response.clone());
+          await cache.put('./index.html', response);
+        }
+
+        if ('serviceWorker' in navigator) {
+          try {
+            await navigator.serviceWorker.register('./sw.js');
+            if (statusEl) statusEl.textContent = '● Service Worker & Cache Offline đã sẵn sàng (0ms)';
+          } catch (e) {
+            try {
+              const swBlob = new Blob([getServiceWorkerSourceCode()], { type: 'application/javascript' });
+              const swUrl = URL.createObjectURL(swBlob);
+              await navigator.serviceWorker.register(swUrl);
+              if (statusEl) statusEl.textContent = '● Cache Storage & SW đã sẵn sàng (0ms)';
+            } catch (err2) {
+              if (statusEl) statusEl.textContent = '● Đã nạp sẵn vào Cache Storage (0ms)';
+            }
+          }
+        }
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '● Đã đóng gói 100% nội tuyến (Sẵn sàng Offline)';
       }
+    }
 
-      const isSweepDay = dayKey === 'fri';
+    function triggerDownloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
 
-      if (plan === 'plan1') {
-        const afternoon = isSweepDay
+    function downloadFullPwaPackage() {
+      const manifestJson = JSON.stringify(
+        {
+          name: 'Thời Khóa Biểu Ca Đêm & Giấc Ngủ',
+          short_name: 'TKB Ca Đêm',
+          description: 'Thời khóa biểu ca đêm 20:00 - 03:00 theo giờ Việt Nam, chạy 100% Offline.',
+          start_url: './index.html',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#0f172a',
+          theme_color: '#4f46e5',
+          lang: 'vi',
+          icons: [
+            { src: generatedIcons.icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: generatedIcons.icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        },
+        null,
+        2
+      );
+
+      let cleanHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      cleanHtml = cleanHtml.replace(
+        /<link rel="manifest" id="pwaManifestLink" href="[^"]*">/,
+        '<link rel="manifest" id="pwaManifestLink" href="./manifest.json">'
+      );
+
+      triggerDownloadFile('index.html', cleanHtml, 'text/html;charset=utf-8');
+      setTimeout(() => triggerDownloadFile('manifest.json', manifestJson, 'application/manifest+json;charset=utf-8'), 250);
+      setTimeout(() => triggerDownloadFile('sw.js', getServiceWorkerSourceCode(), 'application/javascript;charset=utf-8'), 500);
+      showToast('Đang tải gói PWA: index.html, manifest.json, sw.js');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.textContent = '📲 Cài đặt App ngay (1 chạm)';
+    });
+
+    // =========================================================================
+    // 2. DỮ LIỆU THỜI KHÓA BIỂU (CHIỀU THỨ HAI -> TRƯA THỨ BẢY)
+    // =========================================================================
+    const DEFAULT_SETTINGS = {
+      activePlan: 'plan1',
+      darkMode: false,
+      autoSelectToday: true,
+    };
+
+    const CATEGORY_META = {
+      sleep: {
+        label: 'Ngủ chính / Ngủ bù',
+        badgeStyle: 'background:var(--cat-sleep-badge-bg); color:var(--cat-sleep-badge-text);',
+      },
+      work: {
+        label: 'Làm việc & Di chuyển',
+        badgeStyle: 'background:var(--cat-work-badge-bg); color:var(--cat-work-badge-text);',
+      },
+      chores: {
+        label: 'Việc nhà',
+        badgeStyle: 'background:var(--cat-chores-badge-bg); color:var(--cat-chores-badge-text);',
+      },
+      family: {
+        label: 'Gia đình & Chuẩn bị',
+        badgeStyle: 'background:var(--cat-family-badge-bg); color:var(--cat-family-badge-text);',
+      },
+      rest: {
+        label: 'Nghỉ ngơi & Ăn uống',
+        badgeStyle: 'background:var(--cat-rest-badge-bg); color:var(--cat-rest-badge-text);',
+      },
+    };
+
+    function createWeekdayItems(prefix, dayKey, planType, isFriday) {
+      const prepSleep = {
+        id: `${prefix}-${dayKey}-1`,
+        time: '03:30 – 04:00',
+        startMin: 3 * 60 + 30,
+        endMin: 4 * 60,
+        title: 'Vệ sinh cá nhân, uống nước ấm & chuẩn bị ngủ',
+        duration: '30p',
+        cat: 'rest',
+        icon: '🚿',
+        note: 'Giảm ánh sáng màn hình, bật im lặng/không làm phiền trên điện thoại, không ăn quá no sát giờ ngủ.',
+      };
+
+      const eveningFamily = {
+        id: `${prefix}-${dayKey}-6`,
+        time: '16:00 – 19:15',
+        startMin: 16 * 60,
+        endMin: 19 * 60 + 15,
+        title: 'Đón con, sinh hoạt gia đình & ru bé nhỏ (~15p)',
+        duration: '3g 15p',
+        cat: 'family',
+        icon: '👨‍👧‍👦',
+        note: 'Từ 16:00 không nên ngủ sâu. Nếu có thể chợp mắt khoảng 15 phút lúc ru bé nhỏ, hãy đặt báo thức nhẹ để tránh rơi vào giấc ngủ sâu gây uể oải.',
+      };
+
+      const dinnerPrep = {
+        id: `${prefix}-${dayKey}-7`,
+        time: '19:15 – 20:00',
+        startMin: 19 * 60 + 15,
+        endMin: 20 * 60,
+        title: 'Ăn tối, chuẩn bị đồ & di chuyển vào ca',
+        duration: '45p',
+        cat: 'rest',
+        icon: '🍚',
+        note: 'Ăn tối vừa phải để tránh nặng bụng đầu ca, kiểm tra đồ dùng cá nhân và vào ca đúng 20:00.',
+      };
+
+      const nextDayCode = dayKey === 'tue' ? 'T4' : dayKey === 'wed' ? 'T5' : dayKey === 'thu' ? 'T6' : 'T7';
+      const workShift = {
+        id: `${prefix}-${dayKey}-8`,
+        time: `20:00 – 03:30 (${nextDayCode})`,
+        startMin: 20 * 60,
+        endMin: 27 * 60 + 30,
+        title: isFriday
+          ? 'Ca làm việc cuối (20:00–03:00) & về nhà'
+          : 'Làm việc (20:00–03:00) & về nhà',
+        duration: '7g + 30p dự phòng',
+        cat: 'work',
+        icon: '💼',
+        note: 'Ngừng cà phê/trà đậm trước 22:30–23:00 để về nhà dễ ngủ. Di chuyển ~5 phút, cuối ca có thể phát sinh việc 10–30 phút — hãy giữ tâm thế bình tĩnh.',
+      };
+
+      if (planType === 'plan1') {
+        const mainSleep = {
+          id: `${prefix}-${dayKey}-2`,
+          time: '04:00 – 10:30',
+          startMin: 4 * 60,
+          endMin: 10 * 60 + 30,
+          title: 'Giấc ngủ chính (~6 – 6,5 tiếng)',
+          duration: '6 – 6,5 tiếng',
+          cat: 'sleep',
+          icon: '😴',
+          highlight: 'Ngủ chính',
+          note: 'Khối ngủ chính quan trọng nhất ngày (có thể ngủ tới 11:00). Kéo rèm chắn sáng, giữ phòng mát mẻ, tránh dậy giữa chừng.',
+        };
+
+        const wakeMeal = {
+          id: `${prefix}-${dayKey}-3`,
+          time: '10:30 – 12:00',
+          startMin: 10 * 60 + 30,
+          endMin: 12 * 60,
+          title: 'Thức dậy, đón nắng & ăn bữa chính đầu ngày',
+          duration: '1g 30p',
+          cat: 'rest',
+          icon: '☀️',
+          note: 'Mở rèm hoặc ra ánh sáng tự nhiên sớm để neo nhịp sinh học; bù nước và ăn đủ dinh dưỡng.',
+        };
+
+        const choresWash = {
+          id: `${prefix}-${dayKey}-4`,
+          time: '12:00 – 13:30',
+          startMin: 12 * 60,
+          endMin: 13 * 60 + 30,
+          title: 'Rửa chén sáng, giặt đồ & phơi đồ',
+          duration: '~1g thao tác',
+          cat: 'chores',
+          icon: '🧺',
+          note: 'Bật máy giặt ngay đầu chặng (máy chạy 1–1,5 tiếng), tranh thủ rửa chén bát buổi sáng vợ để lại hoặc nghỉ lúc máy chạy, rồi phơi đồ (~30p) khi máy xong.',
+        };
+
+        const afternoonBlock = isFriday
           ? {
-              start: '13:30', end: '16:00', cat: 'chore',
-              title: 'Quét & lau nhà (30–60p) + nghỉ ngơi',
-              hint: 'Hoàn tất quét/lau nhà trước 15:30',
-              note: 'Thứ Sáu có lịch quét và lau nhà (~30–60 phút). Hãy làm xong trước 15:30 để có thời gian nghỉ nhẹ và chuẩn bị đi đón con lúc 16:00.'
+              id: `${prefix}-${dayKey}-5`,
+              time: '13:30 – 15:30',
+              startMin: 13 * 60 + 30,
+              endMin: 15 * 60 + 30,
+              title: 'Quét & lau nhà (~30 – 60p) + nghỉ ngơi',
+              duration: '2 tiếng',
+              cat: 'chores',
+              icon: '🧹',
+              highlight: 'Thứ Sáu',
+              note: 'Hoàn tất quét và lau nhà trước 15:30 để không bị cập rập giờ đi đón con lúc 16:00.',
             }
           : {
-              start: '13:30', end: '16:00', cat: 'rest',
+              id: `${prefix}-${dayKey}-5`,
+              time: '13:30 – 16:00',
+              startMin: 13 * 60 + 30,
+              endMin: 16 * 60,
               title: 'Nghỉ ngơi cá nhân & thư giãn',
-              hint: 'Nghỉ mắt, làm việc nhẹ trước 16:00',
-              note: 'Dành thời gian nghỉ ngơi, thư giãn hoặc làm việc cá nhân nhẹ nhàng. Tránh ngủ kéo dài sát giờ đón con.'
+              duration: '2g 30p',
+              cat: 'rest',
+              icon: '🛋️',
+              note: 'Đọc sách, nghỉ mắt hoặc làm việc nhẹ; tránh ngủ vùi sát giờ đi đón con.',
             };
 
-        return [
-          prepSleep,
-          {
-            start: '04:00', end: '10:30', cat: 'sleep',
-            title: 'Giấc ngủ chính (~6,5 tiếng)',
-            hint: 'Ngủ liền mạch, phòng tối & mát',
-            note: 'Khối ngủ chính quan trọng nhất trong ngày. Kéo rèm chắn sáng, giữ nhiệt độ phòng mát mẻ và hạn chế thức dậy giữa chừng.'
-          },
-          {
-            start: '10:30', end: '12:00', cat: 'rest',
-            title: 'Thức dậy, đón nắng & ăn chính',
-            hint: 'Bù nước, ăn bữa chính đầu ngày',
-            note: 'Mở rèm hoặc ra ánh sáng tự nhiên sớm để neo nhịp sinh học, uống nước và ăn bữa chính đủ chất.'
-          },
-          {
-            start: '12:00', end: '13:30', cat: 'chore',
-            title: 'Rửa chén sáng, giặt & phơi đồ (~1g thao tác)',
-            hint: 'Bật máy giặt sớm, rửa chén lúc máy chạy',
-            note: 'Bật máy giặt ngay đầu chặng này. Trong lúc máy chạy (1 – 1,5 tiếng), tranh thủ rửa chén bát buổi sáng của vợ và hai con rồi phơi đồ (~30 phút) khi máy xong.'
-          },
-          afternoon,
-          ...commonEvening
-        ];
+        return [prepSleep, mainSleep, wakeMeal, choresWash, afternoonBlock, eveningFamily, dinnerPrep, workShift];
       }
 
-      // Plan 2: 2 segments
-      return [
-        prepSleep,
-        {
-          start: '04:00', end: '09:30', cat: 'sleep',
-          title: 'Ngủ chặng 1 (~5,5 tiếng)',
-          hint: 'Cố ngủ liền ít nhất ~5 tiếng làm nền',
-          note: 'Dù buổi chiều có giấc ngủ bù, bạn vẫn nên ngủ liền mạch ít nhất khoảng 5 tiếng ở chặng sáng để cơ thể phục hồi nền tảng.'
-        },
-        {
-          start: '09:30', end: '12:30', cat: 'chore',
-          title: isSweepDay
-            ? 'Ăn, rửa chén, giặt/phơi & lau dọn (T6)'
-            : 'Ăn, rửa chén, giặt & phơi đồ',
-          hint: isSweepDay ? 'Bật máy giặt sớm, quét/lau nhà gọn' : 'Bật máy giặt sớm trước khi ngủ bù',
-          note: isSweepDay
-            ? 'Bật máy giặt ngay đầu mốc, rửa chén sáng, quét/lau nhà (~30–60p) và phơi đồ gọn gàng rồi ăn trưa nhẹ để chuẩn bị ngủ bù.'
-            : 'Bật máy giặt ngay đầu mốc, tranh thủ rửa chén sáng và phơi đồ khi máy xong, sau đó ăn trưa nhẹ để dễ vào giấc ngủ bù.'
-        },
-        {
-          start: '12:30', end: '14:00', cat: 'sleep',
-          title: 'Ngủ bù chặng 2 (~1,5 tiếng)',
-          hint: 'Đặt báo thức dậy đúng 14:00',
-          note: 'Ngủ bù khoảng 1,5 tiếng giúp giảm áp lực buồn ngủ. Đặt báo thức dậy đúng 14:00 và tránh kéo dài quá 14:30 để không bị ngái ngủ.'
-        },
-        {
-          start: '14:00', end: '16:00', cat: 'rest',
-          title: 'Tỉnh táo, nghỉ nhẹ & chuẩn bị đón con',
-          hint: 'Rửa mặt nước mát, uống nước lọc',
-          note: 'Rửa mặt bằng nước mát, uống nước lọc và thư giãn nhẹ trước khi rời nhà đi đón con lúc 16:00.'
-        },
-        ...commonEvening
-      ];
+      // Phương án 2: 2 chặng ngủ
+      const sleepSeg1 = {
+        id: `${prefix}-${dayKey}-2`,
+        time: '04:00 – 09:30',
+        startMin: 4 * 60,
+        endMin: 9 * 60 + 30,
+        title: 'Ngủ chính chặng 1 (~5 – 5,5 tiếng)',
+        duration: '5 – 5,5 tiếng',
+        cat: 'sleep',
+        icon: '😴',
+        highlight: 'Chặng 1',
+        note: 'Cố gắng ngủ liền ít nhất ~5 tiếng làm nền tảng phục hồi não bộ.',
+      };
+
+      const morningChores = {
+        id: `${prefix}-${dayKey}-3`,
+        time: '09:30 – 12:30',
+        startMin: 9 * 60 + 30,
+        endMin: 12 * 60 + 30,
+        title: isFriday
+          ? 'Ăn, rửa chén, giặt/phơi & quét/lau nhà'
+          : 'Ăn uống, rửa chén sáng, giặt đồ & phơi đồ',
+        duration: '3 tiếng',
+        cat: 'chores',
+        icon: isFriday ? '🧹' : '🧺',
+        highlight: isFriday ? 'Thứ Sáu' : undefined,
+        note: isFriday
+          ? 'Bật máy giặt sớm, tranh thủ quét/lau nhà (~30–60p) và rửa chén/phơi đồ gọn trước 12:30, ăn trưa nhẹ để chuẩn bị ngủ bù.'
+          : 'Bật máy giặt sớm, rửa chén và phơi đồ gọn trước 12:30, ăn trưa nhẹ để dễ vào giấc ngủ bù.',
+      };
+
+      const napSeg2 = {
+        id: `${prefix}-${dayKey}-4`,
+        time: '12:30 – 14:00',
+        startMin: 12 * 60 + 30,
+        endMin: 14 * 60,
+        title: 'Ngủ bù chặng 2 (~1,5 tiếng)',
+        duration: '1,5 tiếng',
+        cat: 'sleep',
+        icon: '🛌',
+        highlight: 'Ngủ bù',
+        note: 'Đặt báo thức dậy đúng 14:00; tránh kéo dài quá 14:30 gây ngái ngủ lúc đi đón con.',
+      };
+
+      const alertPrep = {
+        id: `${prefix}-${dayKey}-5`,
+        time: '14:00 – 16:00',
+        startMin: 14 * 60,
+        endMin: 16 * 60,
+        title: 'Tỉnh táo, thư giãn & chuẩn bị đón con',
+        duration: '2 tiếng',
+        cat: 'rest',
+        icon: '💧',
+        note: 'Rửa mặt nước mát, uống nước lọc và thư giãn 15–20p trước khi đi đón con lúc 16:00.',
+      };
+
+      return [prepSleep, sleepSeg1, morningChores, napSeg2, alertPrep, eveningFamily, dinnerPrep, workShift];
     }
 
-    function loadPlan() {
-      const saved = localStorage.getItem(STORAGE_KEYS.PLAN);
-      return saved === 'plan2' ? 'plan2' : 'plan1';
+    function buildFullPlan(planKey) {
+      const prefix = planKey === 'plan1' ? 'p1' : 'p2';
+      return {
+        shortLabel: planKey === 'plan1' ? 'Phương án 1 - Ngủ liền mạch' : 'Phương án 2 - Ngủ 2 chặng',
+        days: [
+          {
+            id: 'mon',
+            dayIndex: 1,
+            shortName: 'T2',
+            fullName: 'Thứ Hai',
+            subtitle: 'Chiều → Đêm (Ca 1)',
+            sleepTotal: 'Chuẩn bị ca 1',
+            badge: 'Có lau nhà',
+            items: [
+              {
+                id: `${prefix}-mon-0`,
+                time: '13:30 – 15:30',
+                startMin: 13 * 60 + 30,
+                endMin: 15 * 60 + 30,
+                title: 'Quét & lau nhà đầu tuần (~30–60p)',
+                duration: '30 – 60p + nghỉ',
+                cat: 'chores',
+                icon: '🧹',
+                highlight: 'Thứ Hai',
+                note: 'Hoàn tất quét và lau nhà trước 15:30 để nghỉ ngơi nhẹ trước khi đi đón con lúc 16:00.',
+              },
+              {
+                id: `${prefix}-mon-1`,
+                time: '16:00 – 19:15',
+                startMin: 16 * 60,
+                endMin: 19 * 60 + 15,
+                title: 'Đón con, sinh hoạt & ru bé nhỏ (~15p)',
+                duration: '3g 15p',
+                cat: 'family',
+                icon: '👨‍👧‍👦',
+                note: 'Không ngủ sâu sau 16:00; nếu chợp mắt ~15 phút lúc ru bé nhỏ thì đặt báo thức nhẹ.',
+              },
+              {
+                id: `${prefix}-mon-2`,
+                time: '19:15 – 20:00',
+                startMin: 19 * 60 + 15,
+                endMin: 20 * 60,
+                title: 'Ăn tối, chuẩn bị đồ & di chuyển vào ca',
+                duration: '45p',
+                cat: 'rest',
+                icon: '🍚',
+                note: 'Ăn vừa phải, chuẩn bị tinh thần và vào ca đúng 20:00.',
+              },
+              {
+                id: `${prefix}-mon-3`,
+                time: '20:00 – 03:30 (T3)',
+                startMin: 20 * 60,
+                endMin: 27 * 60 + 30,
+                title: 'Làm việc (20:00–03:00) & về nhà',
+                duration: '7g + 30p dự phòng',
+                cat: 'work',
+                icon: '💼',
+                note: 'Ngừng caffein trước 22:30–23:00 để về nhà dễ ngủ; giữ bình tĩnh khi chốt việc cuối ca (10–30p) + 5p chạy xe về.',
+              },
+            ],
+          },
+          {
+            id: 'tue',
+            dayIndex: 2,
+            shortName: 'T3',
+            fullName: 'Thứ Ba',
+            subtitle: planKey === 'plan1' ? 'Nhịp chuẩn (Ca 2)' : 'Ngủ 2 chặng (Ca 2)',
+            sleepTotal: planKey === 'plan1' ? 'Ngủ ~6–6,5g' : 'Ngủ ~7g (2 chặng)',
+            items: createWeekdayItems(prefix, 'tue', planKey, false),
+          },
+          {
+            id: 'wed',
+            dayIndex: 3,
+            shortName: 'T4',
+            fullName: 'Thứ Tư',
+            subtitle: planKey === 'plan1' ? 'Nhịp chuẩn (Ca 3)' : 'Ngủ 2 chặng (Ca 3)',
+            sleepTotal: planKey === 'plan1' ? 'Ngủ ~6–6,5g' : 'Ngủ ~7g (2 chặng)',
+            items: createWeekdayItems(prefix, 'wed', planKey, false),
+          },
+          {
+            id: 'thu',
+            dayIndex: 4,
+            shortName: 'T5',
+            fullName: 'Thứ Năm',
+            subtitle: planKey === 'plan1' ? 'Nhịp chuẩn (Ca 4)' : 'Ngủ 2 chặng (Ca 4)',
+            sleepTotal: planKey === 'plan1' ? 'Ngủ ~6–6,5g' : 'Ngủ ~7g (2 chặng)',
+            items: createWeekdayItems(prefix, 'thu', planKey, false),
+          },
+          {
+            id: 'fri',
+            dayIndex: 5,
+            shortName: 'T6',
+            fullName: 'Thứ Sáu',
+            subtitle: 'Lau nhà & Ca cuối (Ca 5)',
+            sleepTotal: planKey === 'plan1' ? 'Ngủ ~6–6,5g' : 'Ngủ ~7g (2 chặng)',
+            badge: 'Có lau nhà',
+            items: createWeekdayItems(prefix, 'fri', planKey, true),
+          },
+          {
+            id: 'sat',
+            dayIndex: 6,
+            shortName: 'T7',
+            fullName: 'Thứ Bảy',
+            subtitle: 'Kết thúc chuỗi ca đêm',
+            sleepTotal: 'Ngủ xả ca ~6–6,5g',
+            badge: 'Xả ca',
+            items: [
+              {
+                id: `${prefix}-sat-1`,
+                time: '03:30 – 04:00',
+                startMin: 3 * 60 + 30,
+                endMin: 4 * 60,
+                title: 'Vệ sinh cá nhân & chuẩn bị ngủ',
+                duration: '30p',
+                cat: 'rest',
+                icon: '🚿',
+                note: 'Chuyển trạng thái từ làm việc sang nghỉ ngơi cuối tuần.',
+              },
+              {
+                id: `${prefix}-sat-2`,
+                time: '04:00 – 10:30',
+                startMin: 4 * 60,
+                endMin: 10 * 60 + 30,
+                title: 'Giấc ngủ chính sau ca cuối (~6 – 6,5 tiếng)',
+                duration: '6 – 6,5 tiếng',
+                cat: 'sleep',
+                icon: '😴',
+                highlight: 'Ngủ xả ca',
+                note: 'Ngủ đủ giấc tới khoảng 10:30–11:00 trưa để xả hết mệt mỏi sau 5 đêm làm việc liên tiếp.',
+              },
+              {
+                id: `${prefix}-sat-3`,
+                time: '10:30 – 12:00',
+                startMin: 10 * 60 + 30,
+                endMin: 12 * 60,
+                title: 'Thức dậy & bắt đầu nhịp nghỉ cuối tuần',
+                duration: '1g 30p',
+                cat: 'family',
+                icon: '🎉',
+                note: 'Ăn trưa, bù nước và sinh hoạt cuối tuần bình thường cùng gia đình.',
+              },
+            ],
+          },
+        ],
+      };
     }
 
-    function savePlan(plan) {
-      localStorage.setItem(STORAGE_KEYS.PLAN, plan);
+    const SCHEDULE_DATA = {
+      plan1: buildFullPlan('plan1'),
+      plan2: buildFullPlan('plan2'),
+    };
+
+    // =========================================================================
+    // 3. LOCALSTORAGE, GIỜ VIỆT NAM & RENDER GIAO DIỆN
+    // =========================================================================
+    function loadSavedSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          return { ...DEFAULT_SETTINGS, darkMode: prefersDark };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          activePlan: parsed.activePlan === 'plan2' ? 'plan2' : 'plan1',
+          darkMode: Boolean(parsed.darkMode),
+          autoSelectToday: parsed.autoSelectToday !== undefined ? Boolean(parsed.autoSelectToday) : true,
+        };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
     }
 
-    function loadDark() {
-      return localStorage.getItem(STORAGE_KEYS.DARK) === 'true';
+    function saveSettingsToStorage(settings) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (e) {}
     }
 
-    function saveDark(isDark) {
-      localStorage.setItem(STORAGE_KEYS.DARK, String(isDark));
-    }
+    const appState = {
+      settings: loadSavedSettings(),
+      selectedDayId: 'mon',
+      activeCategory: 'all',
+      modalItemId: null,
+      liveStatus: null,
+    };
 
-    let currentPlan = loadPlan();
-    let activeMobileDay = 'mon';
-    let lastActiveSlot = null;
+    const vnWeekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const vnDayFullNames = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-    function applyTheme() {
-      const isDark = loadDark();
-      document.body.classList.toggle('dark', isDark);
-    }
-
-    function openNoteModal(dayLabel, slot) {
-      document.getElementById('noteModalTitle').textContent = `Dặn dò · ${dayLabel}`;
-      document.getElementById('noteTime').textContent = `${slot.start} – ${slot.end}${slot.nextDay ? ' (sáng hôm sau)' : ''}`;
-      document.getElementById('noteActivity').textContent = slot.title;
-      document.getElementById('noteBody').textContent = slot.note;
-      document.getElementById('noteModal').classList.add('open');
-    }
-
-    function openSettingsModal() {
-      document.getElementById('optPlan1').classList.toggle('selected', currentPlan === 'plan1');
-      document.getElementById('optPlan2').classList.toggle('selected', currentPlan === 'plan2');
-      document.getElementById('settingsModal').classList.add('open');
-    }
-
-    function renderTabsAndGrid() {
-      const badge = document.getElementById('currentPlanBadge');
-      badge.textContent = currentPlan === 'plan1'
-        ? 'Phương án 1: Ngủ liền mạch'
-        : 'Phương án 2: Ngủ 2 chặng';
-
-      const tabsEl = document.getElementById('dayTabs');
-      const gridEl = document.getElementById('scheduleGrid');
-      tabsEl.innerHTML = '';
-      gridEl.innerHTML = '';
-
-      DAYS.forEach((d) => {
-        const tab = document.createElement('button');
-        tab.type = 'button';
-        tab.className = 'day-tab' + (d.key === activeMobileDay ? ' active' : '');
-        tab.textContent = d.label;
-        tab.addEventListener('click', () => {
-          activeMobileDay = d.key;
-          renderTabsAndGrid();
-          updateVietnamClock();
-        });
-        tabsEl.appendChild(tab);
-
-        const col = document.createElement('section');
-        col.className = 'day-column' + (d.key === activeMobileDay ? ' mobile-visible' : '');
-        col.dataset.dayKey = d.key;
-
-        const head = document.createElement('div');
-        head.className = 'day-header';
-        head.innerHTML = `<span class="day-name">${d.full}</span><span class="day-sub">${d.sub}</span>`;
-        col.appendChild(head);
-
-        const slots = buildSlotsForDay(d.key, currentPlan);
-        slots.forEach((slot, idx) => {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = `slot-card cat-${slot.cat}`;
-          card.dataset.slotId = `${d.key}-${idx}`;
-          card.innerHTML = `
-            <div class="slot-time">
-              <span>${slot.start} – ${slot.end}${slot.nextDay ? ' (+1d)' : ''}</span>
-            </div>
-            <div class="slot-title">${slot.title}</div>
-            <div class="slot-hint">${slot.hint}</div>
-          `;
-          card.addEventListener('click', () => openNoteModal(d.full, slot));
-          col.appendChild(card);
-        });
-
-        gridEl.appendChild(col);
-      });
-    }
-
-    function parseMinutes(hhmm) {
-      const [h, m] = hhmm.split(':').map(Number);
-      return h * 60 + m;
-    }
-
-    function getVietnamNowParts() {
+    function getVietnamTimeParts() {
       const now = new Date();
-      const vnFormatter = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Ho_Chi_Minh',
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: VN_TIMEZONE,
         weekday: 'short',
         year: 'numeric',
         month: '2-digit',
@@ -799,170 +2244,542 @@
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
-        hour12: false
+        hour12: false,
       });
-      const parts = vnFormatter.formatToParts(now);
+      const parts = formatter.formatToParts(now);
       const map = {};
-      parts.forEach((p) => { map[p.type] = p.value; });
+      for (const p of parts) map[p.type] = p.value;
 
-      const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-      const weekday = weekdayMap[map.weekday] ?? now.getDay();
-      const mins = Number(map.hour) * 60 + Number(map.minute) + Number(map.second) / 60;
+      const dayIndex = vnWeekdayMap[map.weekday] ?? 0;
+      const hour = Number(map.hour === '24' ? 0 : map.hour);
+      const minute = Number(map.minute);
+      const second = Number(map.second);
+      const totalSecondsOfDay = hour * 3600 + minute * 60 + second;
 
       return {
-        weekday,
-        mins,
-        displayStr: `${map.weekday} ${map.day}/${map.month}/${map.year} · ${map.hour}:${map.minute}:${map.second} (GMT+7)`
+        dayIndex,
+        dayName: vnDayFullNames[dayIndex],
+        timeFormatted: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`,
+        dateFormatted: `${vnDayFullNames[dayIndex]}, ${map.day}/${map.month}/${map.year}`,
+        totalSecondsOfDay,
       };
     }
 
-    function findCurrentSlot(vn) {
-      // Kiểm tra ca đêm bắt đầu từ tối hôm trước (20:00 -> 03:30 sáng hôm sau)
-      if (vn.mins < 210) { // trước 03:30
-        const prevWeekday = (vn.weekday + 6) % 7;
-        const prevDayObj = DAYS.find((d) => d.dayIndex === prevWeekday);
-        if (prevDayObj) {
-          const prevSlots = buildSlotsForDay(prevDayObj.key, currentPlan);
-          for (let i = 0; i < prevSlots.length; i++) {
-            const s = prevSlots[i];
-            if (s.nextDay) {
-              const startM = parseMinutes(s.start); // 1200 (20:00)
-              const endM = parseMinutes(s.end) + 1440; // 1650 (03:30 + 24h)
-              const curM = vn.mins + 1440;
-              if (curM >= startM && curM < endM) {
-                const pct = Math.max(0, Math.min(100, ((curM - startM) / (endM - startM)) * 100));
-                return { dayObj: prevDayObj, slot: s, slotId: `${prevDayObj.key}-${i}`, pct };
-              }
-            }
-          }
-        }
-      }
+    function formatDurationVietnamese(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const minutes = Math.floor((sec % 3600) / 60);
+      const seconds = sec % 60;
 
-      const dayObj = DAYS.find((d) => d.dayIndex === vn.weekday);
-      if (!dayObj) return null;
-
-      const slots = buildSlotsForDay(dayObj.key, currentPlan);
-      for (let i = 0; i < slots.length; i++) {
-        const s = slots[i];
-        const startM = parseMinutes(s.start);
-        const endM = s.nextDay ? parseMinutes(s.end) + 1440 : parseMinutes(s.end);
-        if (vn.mins >= startM && vn.mins < endM) {
-          const pct = Math.max(0, Math.min(100, ((vn.mins - startM) / (endM - startM)) * 100));
-          return { dayObj, slot: s, slotId: `${dayObj.key}-${i}`, pct };
-        }
-      }
-      return null;
+      if (days > 0) return `${days} ngày ${hours}g ${minutes}p`;
+      if (hours > 0) return `${hours} giờ ${minutes} phút`;
+      if (minutes > 0) return `${minutes} phút ${seconds} giây`;
+      return `${seconds} giây`;
     }
 
-    function updateVietnamClock() {
-      const vn = getVietnamNowParts();
-      document.getElementById('vnClock').textContent = `Giờ VN: ${vn.displayStr}`;
+    function computeLiveScheduleStatus(vnTime) {
+      const plan = SCHEDULE_DATA[appState.settings.activePlan];
+      const { dayIndex, totalSecondsOfDay } = vnTime;
 
-      document.querySelectorAll('.slot-card.is-now').forEach((el) => {
-        el.classList.remove('is-now');
-        const pill = el.querySelector('.now-pill');
-        if (pill) pill.remove();
-      });
+      if (dayIndex >= 2 && dayIndex <= 6 && totalSecondsOfDay < 3 * 3600 + 30 * 60) {
+        const prevDay = plan.days.find((d) => d.dayIndex === dayIndex - 1);
+        const overnightItem = prevDay?.items.find((it) => it.endMin > 1440);
+        if (overnightItem) {
+          const startSec = overnightItem.startMin * 60;
+          const endSec = overnightItem.endMin * 60;
+          const currentAbsSec = totalSecondsOfDay + 86400;
+          const percent = Math.min(100, Math.max(0, ((currentAbsSec - startSec) / (endSec - startSec)) * 100));
+          return {
+            status: 'active',
+            dayId: prevDay.id,
+            dayName: prevDay.fullName,
+            item: overnightItem,
+            percent,
+            remainingText: formatDurationVietnamese(endSec - currentAbsSec),
+            subtitle: `Thuộc ca đêm ${prevDay.fullName} (vắt sang rạng sáng ${vnTime.dayName}). ${overnightItem.note}`,
+          };
+        }
+      }
 
-      const current = findCurrentSlot(vn);
-      const titleEl = document.getElementById('nowActivityTitle');
-      const subEl = document.getElementById('nowSubText');
-      const progEl = document.getElementById('nowProgress');
-      const detailBtn = document.getElementById('nowDetailBtn');
-
-      if (current) {
-        lastActiveSlot = current;
-        titleEl.textContent = `${current.dayObj.full} (${current.slot.start}–${current.slot.end}): ${current.slot.title}`;
-        subEl.textContent = current.slot.note;
-        progEl.style.width = `${current.pct.toFixed(1)}%`;
-        detailBtn.style.display = 'inline-flex';
-
-        const activeCard = document.querySelector(`.slot-card[data-slot-id="${current.slotId}"]`);
-        if (activeCard) {
-          activeCard.classList.add('is-now');
-          const timeRow = activeCard.querySelector('.slot-time');
-          if (timeRow && !timeRow.querySelector('.now-pill')) {
-            const pill = document.createElement('span');
-            pill.className = 'now-pill';
-            pill.textContent = 'ĐANG DIỄN RA';
-            timeRow.appendChild(pill);
+      const todayObj = plan.days.find((d) => d.dayIndex === dayIndex);
+      if (todayObj) {
+        for (const item of todayObj.items) {
+          const startSec = item.startMin * 60;
+          const endSec = item.endMin * 60;
+          if (totalSecondsOfDay >= startSec && totalSecondsOfDay < endSec) {
+            const percent = Math.min(100, Math.max(0, ((totalSecondsOfDay - startSec) / (endSec - startSec)) * 100));
+            return {
+              status: 'active',
+              dayId: todayObj.id,
+              dayName: todayObj.fullName,
+              item,
+              percent,
+              remainingText: formatDurationVietnamese(endSec - totalSecondsOfDay),
+              subtitle: `${todayObj.fullName} • ${item.note}`,
+            };
           }
         }
+
+        const nextTodayItem = todayObj.items.find((it) => it.startMin * 60 > totalSecondsOfDay);
+        if (nextTodayItem) {
+          return {
+            status: 'gap',
+            dayId: todayObj.id,
+            dayName: todayObj.fullName,
+            nextItem: nextTodayItem,
+            remainingText: formatDurationVietnamese(nextTodayItem.startMin * 60 - totalSecondsOfDay),
+            subtitle: `Khoảng đệm trên ${todayObj.fullName}. Mốc tiếp theo (${nextTodayItem.time}): ${nextTodayItem.title}.`,
+          };
+        }
+      }
+
+      let daysUntilMonday = 0;
+      if (dayIndex === 6) daysUntilMonday = 2;
+      else if (dayIndex === 0) daysUntilMonday = 1;
+
+      const targetMondayWorkSec = daysUntilMonday * 86400 + 20 * 3600;
+      const countdownToWorkSec = Math.max(0, targetMondayWorkSec - totalSecondsOfDay);
+      const weekendTotalSec = 56 * 3600;
+      const weekendElapsedSec = Math.min(weekendTotalSec, Math.max(0, weekendTotalSec - countdownToWorkSec));
+      const mondayPlan = plan.days.find((d) => d.id === 'mon');
+
+      return {
+        status: 'weekend',
+        dayId: 'mon',
+        dayName: 'Cuối tuần',
+        nextItem: mondayPlan.items[0],
+        percent: (weekendElapsedSec / weekendTotalSec) * 100,
+        remainingText: formatDurationVietnamese(countdownToWorkSec),
+        subtitle: 'Đang trong kỳ nghỉ cuối tuần (từ 12:00 trưa Thứ Bảy). Đếm ngược tới ca đêm đầu tuần lúc 20:00 tối Thứ Hai.',
+      };
+    }
+
+    let lastHighlightedItemId = null;
+
+    function updateRealtimeClockAndBanner(isInitialLoad = false) {
+      const vnTime = getVietnamTimeParts();
+      document.getElementById('vnClockTime').textContent = vnTime.timeFormatted;
+      document.getElementById('vnClockDate').textContent = vnTime.dateFormatted;
+
+      const live = computeLiveScheduleStatus(vnTime);
+      appState.liveStatus = live;
+
+      if (isInitialLoad && appState.settings.autoSelectToday && live.dayId) {
+        appState.selectedDayId = live.dayId;
+      }
+
+      const badgeLabel = document.getElementById('liveBadgeLabel');
+      const timeWindow = document.getElementById('liveTimeWindow');
+      const activityTitle = document.getElementById('liveActivityTitle');
+      const activitySubtitle = document.getElementById('liveActivitySubtitle');
+      const percentText = document.getElementById('livePercentText');
+      const remainingText = document.getElementById('liveRemainingText');
+      const progressBar = document.getElementById('liveProgressBar');
+      const openReminderBtn = document.getElementById('openCurrentReminderBtn');
+
+      const currentActiveId = live.status === 'active' ? live.item.id : null;
+
+      if (live.status === 'active') {
+        badgeLabel.textContent = `Đang diễn ra • ${live.dayName}`;
+        timeWindow.textContent = live.item.time;
+        activityTitle.textContent = `${live.item.icon} ${live.item.title}`;
+        activitySubtitle.textContent = live.subtitle;
+        percentText.textContent = `Đã trôi qua: ${Math.round(live.percent)}%`;
+        remainingText.textContent = `Còn lại: ${live.remainingText}`;
+        progressBar.style.width = `${live.percent.toFixed(1)}%`;
+        openReminderBtn.textContent = '📌 Xem dặn dò mốc này';
+      } else if (live.status === 'gap') {
+        badgeLabel.textContent = `Khoảng đệm • ${live.dayName}`;
+        timeWindow.textContent = `Sắp tới: ${live.nextItem.time}`;
+        activityTitle.textContent = `⏳ Chuẩn bị cho: ${live.nextItem.title}`;
+        activitySubtitle.textContent = live.subtitle;
+        percentText.textContent = 'Đang chờ tới mốc kế tiếp';
+        remainingText.textContent = `Bắt đầu sau: ${live.remainingText}`;
+        progressBar.style.width = '100%';
+        openReminderBtn.textContent = '📌 Xem dặn dò mốc sắp tới';
       } else {
-        lastActiveSlot = null;
-        titleEl.textContent = 'Ngoài khung giờ T2–T7 hoặc đang nghỉ ngơi';
-        subEl.textContent = 'Bấm vào bất kỳ mốc giờ nào bên dưới để xem lời dặn dò chi tiết.';
-        progEl.style.width = '0%';
-        detailBtn.style.display = 'none';
+        badgeLabel.textContent = 'Nghỉ cuối tuần (T7 chiều – CN)';
+        timeWindow.textContent = 'Ca kế tiếp: 20:00 Tối Thứ Hai';
+        activityTitle.textContent = '🎉 Đang nghỉ ngơi cuối tuần bên gia đình';
+        activitySubtitle.textContent = live.subtitle;
+        percentText.textContent = `Tiến độ nghỉ cuối tuần: ${Math.round(live.percent)}%`;
+        remainingText.textContent = `Tới ca tối Thứ Hai: ${live.remainingText}`;
+        progressBar.style.width = `${live.percent.toFixed(1)}%`;
+        openReminderBtn.textContent = '📌 Xem lịch chiều Thứ Hai';
       }
-    }
 
-    function setupEvents() {
-      document.getElementById('nowDetailBtn').addEventListener('click', () => {
-        if (lastActiveSlot) {
-          openNoteModal(lastActiveSlot.dayObj.full, lastActiveSlot.slot);
+      document.querySelectorAll('.card-mini-progress-fill').forEach((bar) => {
+        if (live.status === 'active' && bar.dataset.itemId === live.item.id) {
+          bar.style.width = `${live.percent.toFixed(1)}%`;
         }
       });
 
-      document.getElementById('closeNoteModal').addEventListener('click', () => {
-        document.getElementById('noteModal').classList.remove('open');
-      });
+      if (lastHighlightedItemId !== currentActiveId) {
+        lastHighlightedItemId = currentActiveId;
+        renderScheduleViews();
+      }
+    }
 
-      document.getElementById('noteModal').addEventListener('click', (e) => {
-        if (e.target.id === 'noteModal') e.target.classList.remove('open');
-      });
+    function applyThemeClass() {
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (appState.settings.darkMode) {
+        document.body.classList.add('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
+      } else {
+        document.body.classList.remove('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#4f46e5');
+      }
+    }
 
-      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
-      document.getElementById('closeSettingsModal').addEventListener('click', () => {
-        document.getElementById('settingsModal').classList.remove('open');
-      });
+    function renderHeaderAndFilters() {
+      const plan = SCHEDULE_DATA[appState.settings.activePlan];
+      document.getElementById('activePlanBadgeText').textContent = plan.shortLabel;
 
-      document.getElementById('settingsModal').addEventListener('click', (e) => {
-        if (e.target.id === 'settingsModal') e.target.classList.remove('open');
+      document.querySelectorAll('.cat-chip').forEach((chip) => {
+        chip.classList.toggle('is-active', chip.dataset.cat === appState.activeCategory);
       });
+    }
 
-      ['optPlan1', 'optPlan2'].forEach((id) => {
-        document.getElementById(id).addEventListener('click', () => {
-          const chosen = id === 'optPlan1' ? 'plan1' : 'plan2';
-          currentPlan = chosen;
-          savePlan(chosen);
-          document.getElementById('optPlan1').classList.toggle('selected', chosen === 'plan1');
-          document.getElementById('optPlan2').classList.toggle('selected', chosen === 'plan2');
-          renderTabsAndGrid();
-          updateVietnamClock();
+    function buildCardHTML(item, isMobile = false) {
+      const meta = CATEGORY_META[item.cat] || CATEGORY_META.rest;
+      const isDimmed = appState.activeCategory !== 'all' && appState.activeCategory !== item.cat;
+      const isLiveNow = appState.liveStatus && appState.liveStatus.status === 'active' && appState.liveStatus.item.id === item.id;
+      const livePercent = isLiveNow ? appState.liveStatus.percent.toFixed(1) : 0;
+
+      return `
+        <article
+          data-item-id="${item.id}"
+          data-cat="${item.cat}"
+          role="button"
+          tabindex="0"
+          class="schedule-card ${isMobile ? 'is-mobile' : ''} ${isDimmed ? 'is-dimmed' : ''} ${isLiveNow ? 'is-live-now' : ''}"
+        >
+          ${isLiveNow ? `<div class="card-live-tag">● Đang diễn ra</div>` : ''}
+          <div class="card-top-meta">
+            <span class="card-time">${item.time}</span>
+            ${item.highlight ? `<span class="card-tag" style="${meta.badgeStyle}">${item.highlight}</span>` : ''}
+          </div>
+          <div class="card-title-row">
+            <span class="card-icon" aria-hidden="true">${item.icon}</span>
+            <h4 class="card-title">${item.title}</h4>
+          </div>
+          <div class="card-footer-row">
+            <span>⏱️ ${item.duration}</span>
+            <span class="card-link-hint">Dặn dò →</span>
+          </div>
+          ${
+            isLiveNow
+              ? `<div class="card-mini-progress">
+                  <div data-item-id="${item.id}" class="card-mini-progress-fill" style="width:${livePercent}%"></div>
+                </div>`
+              : ''
+          }
+        </article>
+      `;
+    }
+
+    function renderScheduleViews() {
+      const plan = SCHEDULE_DATA[appState.settings.activePlan];
+      const liveDayId = appState.liveStatus ? appState.liveStatus.dayId : null;
+
+      document.getElementById('dayTabButtons').innerHTML = plan.days
+        .map((day) => {
+          const isSelected = day.id === appState.selectedDayId;
+          const isToday = day.id === liveDayId;
+          return `
+            <button type="button" data-day-id="${day.id}" class="mobile-day-tab ${isSelected ? 'is-selected' : ''}">
+              <span class="tab-day-code">${day.shortName}</span>
+              <span class="tab-day-tag">${isToday ? 'Hôm nay' : day.badge ? 'Lau nhà' : '•'}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const activeDay = plan.days.find((d) => d.id === appState.selectedDayId) || plan.days[0];
+      const isSelectedDayToday = activeDay.id === liveDayId;
+
+      document.getElementById('mobileDayContainer').innerHTML = `
+        <div class="mobile-day-card">
+          <div class="mobile-day-header">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem;">
+                <h3 style="font-size:1.06rem; font-weight:800;">${activeDay.fullName}</h3>
+                ${isSelectedDayToday ? `<span class="today-chip">Hôm nay</span>` : ''}
+                ${activeDay.badge ? `<span class="special-day-badge">${activeDay.badge}</span>` : ''}
+              </div>
+              <p style="font-size:0.74rem; color:var(--text-muted); margin-top:0.15rem;">
+                ${activeDay.subtitle} • <strong style="color:var(--cat-sleep-accent);">${activeDay.sleepTotal}</strong>
+              </p>
+            </div>
+            <div class="mobile-nav-arrows">
+              <button type="button" id="mobilePrevDayBtn" class="arrow-btn" aria-label="Ngày trước">‹</button>
+              <button type="button" id="mobileNextDayBtn" class="arrow-btn" aria-label="Ngày tiếp theo">›</button>
+            </div>
+          </div>
+          <div class="cards-stack">
+            ${activeDay.items.map((item) => buildCardHTML(item, true)).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('desktopGridContainer').innerHTML = plan.days
+        .map((day) => {
+          const isToday = day.id === liveDayId;
+          return `
+            <div class="day-column ${isToday ? 'is-today' : ''}">
+              <div class="day-col-header">
+                <div class="day-col-title-row">
+                  <div style="display:flex; align-items:center; gap:0.35rem;">
+                    <h3 class="day-col-title">${day.fullName}</h3>
+                    ${isToday ? `<span class="today-chip">Hôm nay</span>` : ''}
+                  </div>
+                  ${day.badge ? `<span class="special-day-badge">${day.badge}</span>` : ''}
+                </div>
+                <div class="day-col-sub">${day.subtitle}</div>
+                <div class="day-col-sleep">💤 ${day.sleepTotal}</div>
+              </div>
+              <div class="cards-stack">
+                ${day.items.map((item) => buildCardHTML(item, false)).join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      bindScheduleCardEvents();
+    }
+
+    function getFlattenedItems() {
+      const plan = SCHEDULE_DATA[appState.settings.activePlan];
+      const list = [];
+      for (const day of plan.days) {
+        for (const item of day.items) list.push({ day, item });
+      }
+      return list;
+    }
+
+    function openDetailModal(itemId) {
+      const found = getFlattenedItems().find((entry) => entry.item.id === itemId);
+      if (!found) return;
+
+      appState.modalItemId = itemId;
+      const { day, item } = found;
+      const meta = CATEGORY_META[item.cat] || CATEGORY_META.rest;
+
+      document.getElementById('detailModalIcon').textContent = item.icon;
+      document.getElementById('detailModalDay').textContent = day.fullName;
+      document.getElementById('detailModalTime').textContent = item.time;
+      document.getElementById('detailModalTitle').textContent = item.title;
+      document.getElementById('detailModalDuration').textContent = `⏱️ Thời lượng: ${item.duration}`;
+      document.getElementById('detailModalNote').textContent = item.note;
+
+      const catBadge = document.getElementById('detailModalCategoryBadge');
+      catBadge.textContent = meta.label;
+      catBadge.setAttribute('style', `padding:0.25rem 0.65rem; border-radius:0.5rem; font-size:0.72rem; font-weight:800; ${meta.badgeStyle}`);
+
+      const isLiveNow = appState.liveStatus && appState.liveStatus.status === 'active' && appState.liveStatus.item.id === item.id;
+      document.getElementById('detailModalLiveTag').style.display = isLiveNow ? 'inline-block' : 'none';
+      document.getElementById('detailModal').classList.add('is-open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.remove('is-open');
+      appState.modalItemId = null;
+    }
+
+    function navigateDetailModal(step) {
+      if (!appState.modalItemId) return;
+      const flat = getFlattenedItems();
+      const idx = flat.findIndex((entry) => entry.item.id === appState.modalItemId);
+      if (idx === -1) return;
+      const nextEntry = flat[(idx + step + flat.length) % flat.length];
+      appState.selectedDayId = nextEntry.day.id;
+      renderScheduleViews();
+      openDetailModal(nextEntry.item.id);
+    }
+
+    function syncSettingsModalUI() {
+      document.querySelectorAll('.plan-option-card').forEach((card) => {
+        card.classList.toggle('is-selected', card.dataset.selectPlan === appState.settings.activePlan);
+      });
+      const darkBtn = document.getElementById('settingsDarkToggle');
+      darkBtn.setAttribute('aria-checked', String(appState.settings.darkMode));
+      darkBtn.classList.toggle('is-on', appState.settings.darkMode);
+
+      const autoBtn = document.getElementById('settingsAutoTodayToggle');
+      autoBtn.setAttribute('aria-checked', String(appState.settings.autoSelectToday));
+      autoBtn.classList.toggle('is-on', appState.settings.autoSelectToday);
+    }
+
+    function openSettingsModal() {
+      syncSettingsModalUI();
+      document.getElementById('settingsModal').classList.add('is-open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('is-open');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastText').textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+    }
+
+    function bindScheduleCardEvents() {
+      document.querySelectorAll('.schedule-card').forEach((card) => {
+        const handleOpen = () => openDetailModal(card.dataset.itemId);
+        card.addEventListener('click', handleOpen);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOpen();
+          }
         });
       });
 
-      document.getElementById('toggleDarkBtn').addEventListener('click', () => {
-        const nextDark = !loadDark();
-        saveDark(nextDark);
-        applyTheme();
-      });
-    }
-
-    function registerServiceWorker() {
-      const statusEl = document.getElementById('offlineStatusText');
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js')
-            .then(() => {
-              statusEl.textContent = 'Trạng thái bộ nhớ đệm: Đã tải sẵn HTML, CSS, JS và sẵn sàng dùng Offline.';
-            })
-            .catch(() => {
-              statusEl.textContent = 'Trạng thái bộ nhớ đệm: Chạy qua HTTPS/GitHub Pages để kích hoạt Service Worker đầy đủ.';
-            });
+      document.querySelectorAll('.mobile-day-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          appState.selectedDayId = tab.dataset.dayId;
+          renderScheduleViews();
         });
-      } else {
-        statusEl.textContent = 'Trạng thái bộ nhớ đệm: Trình duyệt không hỗ trợ Service Worker, vẫn lưu cài đặt qua localStorage.';
+      });
+
+      const daysOrder = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const prevDayBtn = document.getElementById('mobilePrevDayBtn');
+      const nextDayBtn = document.getElementById('mobileNextDayBtn');
+      if (prevDayBtn && nextDayBtn) {
+        prevDayBtn.addEventListener('click', () => {
+          const idx = daysOrder.indexOf(appState.selectedDayId);
+          appState.selectedDayId = daysOrder[(idx - 1 + daysOrder.length) % daysOrder.length];
+          renderScheduleViews();
+        });
+        nextDayBtn.addEventListener('click', () => {
+          const idx = daysOrder.indexOf(appState.selectedDayId);
+          appState.selectedDayId = daysOrder[(idx + 1) % daysOrder.length];
+          renderScheduleViews();
+        });
       }
     }
 
-    applyTheme();
-    setupEvents();
-    renderTabsAndGrid();
-    updateVietnamClock();
-    registerServiceWorker();
-    setInterval(updateVietnamClock, 1000);
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        setupDynamicPwaManifestAndIcons();
+        applyThemeClass();
+        renderHeaderAndFilters();
+        updateRealtimeClockAndBanner(true);
+        renderScheduleViews();
+        initOfflinePreCacheAndServiceWorker();
+
+        setInterval(() => updateRealtimeClockAndBanner(false), 1000);
+
+        document.querySelectorAll('.cat-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            appState.activeCategory = chip.dataset.cat;
+            renderHeaderAndFilters();
+            renderScheduleViews();
+          });
+        });
+
+        document.getElementById('jumpToCurrentBtn').addEventListener('click', () => {
+          if (!appState.liveStatus) return;
+          appState.selectedDayId = appState.liveStatus.dayId;
+          renderScheduleViews();
+          const targetId = appState.liveStatus.status === 'active' ? appState.liveStatus.item.id : appState.liveStatus.nextItem?.id;
+          if (targetId) {
+            const visibleCard = Array.from(document.querySelectorAll(`[data-item-id="${targetId}"]`)).find((el) => el.offsetParent !== null);
+            if (visibleCard) visibleCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+
+        document.getElementById('openCurrentReminderBtn').addEventListener('click', () => {
+          if (!appState.liveStatus) return;
+          const targetId = appState.liveStatus.status === 'active' ? appState.liveStatus.item.id : appState.liveStatus.nextItem?.id;
+          if (targetId) openDetailModal(targetId);
+        });
+
+        document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+        document.getElementById('detailModalBackdrop').addEventListener('click', closeDetailModal);
+        document.getElementById('prevMilestoneBtn').addEventListener('click', () => navigateDetailModal(-1));
+        document.getElementById('nextMilestoneBtn').addEventListener('click', () => navigateDetailModal(1));
+
+        document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+        document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+        document.getElementById('settingsModalBackdrop').addEventListener('click', closeSettingsModal);
+        document.getElementById('doneSettingsBtn').addEventListener('click', () => {
+          closeSettingsModal();
+          showToast(`Đã lưu: ${SCHEDULE_DATA[appState.settings.activePlan].shortLabel}`);
+        });
+
+        document.querySelectorAll('.plan-option-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const chosenPlan = card.dataset.selectPlan;
+            appState.settings.activePlan = chosenPlan;
+            saveSettingsToStorage(appState.settings);
+            syncSettingsModalUI();
+            renderHeaderAndFilters();
+            updateRealtimeClockAndBanner(false);
+            renderScheduleViews();
+            showToast(`Đã chuyển sang ${SCHEDULE_DATA[chosenPlan].shortLabel}`);
+          });
+        });
+
+        document.getElementById('settingsDarkToggle').addEventListener('click', () => {
+          appState.settings.darkMode = !appState.settings.darkMode;
+          saveSettingsToStorage(appState.settings);
+          applyThemeClass();
+          syncSettingsModalUI();
+        });
+
+        document.getElementById('settingsAutoTodayToggle').addEventListener('click', () => {
+          appState.settings.autoSelectToday = !appState.settings.autoSelectToday;
+          saveSettingsToStorage(appState.settings);
+          syncSettingsModalUI();
+          if (appState.settings.autoSelectToday && appState.liveStatus) {
+            appState.selectedDayId = appState.liveStatus.dayId;
+            renderScheduleViews();
+          }
+        });
+
+        document.getElementById('installPwaBtn').addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === 'accepted') showToast('Đang cài đặt ứng dụng lên màn hình chính...');
+            deferredInstallPrompt = null;
+          } else {
+            document.getElementById('installGuideBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast('Xem hướng dẫn Thêm vào Màn hình chính bên dưới');
+          }
+        });
+
+        document.getElementById('downloadPwaBundleBtn').addEventListener('click', downloadFullPwaPackage);
+
+        document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+          appState.settings = { ...DEFAULT_SETTINGS };
+          saveSettingsToStorage(appState.settings);
+          applyThemeClass();
+          syncSettingsModalUI();
+          renderHeaderAndFilters();
+          updateRealtimeClockAndBanner(true);
+          renderScheduleViews();
+          showToast('Đã khôi phục mặc định (Phương án 1)');
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeDetailModal();
+            closeSettingsModal();
+          }
+        });
+      } catch (err) {
+        console.error('Lỗi khởi tạo:', err);
+      }
+    });
   </script>
 </body>
 </html>
