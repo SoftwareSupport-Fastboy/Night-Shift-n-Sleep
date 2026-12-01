@@ -134,15 +134,19 @@
       font-size: 16px;
       line-height: 1.45;
       scroll-behavior: smooth;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--bg-page);
       color: var(--text-primary);
-      padding-bottom: calc(2rem + var(--safe-bottom));
+      padding-bottom: calc(2.5rem + var(--safe-bottom));
       transition: background-color 0.2s ease, color 0.2s ease;
-      overflow-x: hidden;
+      overflow-x: clip;
+      overflow-y: auto;
+      touch-action: pan-y;
     }
 
     button {
@@ -168,21 +172,32 @@
     }
 
     /* ===================================================================== */
-    /* HEADER & THANH ĐIỀU HƯỚNG                                             */
+    /* HEADER & THANH ĐIỀU HƯỚNG (CUỘN TỰ DO TRÊN MOBILE, STICKY THANH NGÀY)  */
     /* ===================================================================== */
     .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: relative;
+      z-index: 20;
       padding-top: var(--safe-top);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
       box-shadow: var(--shadow-xs);
     }
     body.dark .app-header {
-      background: rgba(15, 23, 42, 0.92);
+      background: #0f172a;
+    }
+
+    @media (min-width: 1024px) {
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      body.dark .app-header {
+        background: rgba(15, 23, 42, 0.94);
+      }
     }
 
     .header-inner {
@@ -392,23 +407,23 @@
       transition: all 0.15s ease;
     }
     .cat-chip.is-active {
-      background: linear-gradient(135deg, #4f46e5, #0284c7);
-      border-color: transparent;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
-    }
-
-    .cat-dot {
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 50%;
-    }
-
-    /* Thanh chọn ngày nhanh trên Mobile (< 1024px) */
+    /* Thanh chọn ngày nhanh trên Mobile (< 1024px): STICKY GỌN SÁT MÉP TRÊN */
     .mobile-day-nav {
-      border-top: 1px solid var(--border-color);
-      background: var(--bg-page);
-      padding: 0.48rem 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      padding-top: calc(0.45rem + var(--safe-top));
+      padding-bottom: 0.48rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      background: rgba(244, 247, 251, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-xs);
+    }
+    body.dark .mobile-day-nav {
+      background: rgba(7, 11, 20, 0.94);
     }
     @media (min-width: 1024px) {
       .mobile-day-nav {
@@ -1318,7 +1333,7 @@
 </head>
 <body>
   <!-- ======================================================================= -->
-  <!-- THANH TIÊU ĐỀ & ĐỒNG HỒ GIỜ VIỆT NAM                                   -->
+  <!-- THANH TIÊU ĐỀ & ĐỒNG HỒ GIỜ VIỆT NAM (CUỘN LÊN HẾT CỠ TRÊN MOBILE)      -->
   <!-- ======================================================================= -->
   <header class="app-header">
     <div class="container header-inner">
@@ -1369,16 +1384,16 @@
           <span class="cat-dot" style="background:#d97706"></span> Gia đình
         </button>
         <button type="button" data-cat="rest" class="cat-chip">
-          <span class="cat-dot" style="background:#0d9488"></span> Nghỉ ngơi
+          <span class="cat-dot" style="background:#0d9488"></span> Ăn uống &amp; nghỉ
         </button>
       </div>
     </div>
-
-    <!-- Thanh chọn ngày nhanh trên Mobile (T2 -> T7) -->
-    <nav class="mobile-day-nav" aria-label="Chọn ngày trong tuần">
-      <div class="mobile-day-grid" id="dayTabButtons"></div>
-    </nav>
   </header>
+
+  <!-- Thanh chọn ngày nhanh trên Mobile (T2 -> T7) ghim gọn ở sát mép trên khi cuộn -->
+  <nav class="mobile-day-nav" id="mobileDayNav" aria-label="Chọn ngày trong tuần">
+    <div class="mobile-day-grid" id="dayTabButtons"></div>
+  </nav>
 
   <!-- ======================================================================= -->
   <!-- NỘI DUNG CHÍNH                                                          -->
@@ -2487,10 +2502,11 @@ self.addEventListener('fetch', (event) => {
         .map((day) => {
           const isSelected = day.id === appState.selectedDayId;
           const isToday = day.id === liveDayId;
+          const subTagText = isToday ? 'Hôm nay' : (day.badge || '•');
           return `
             <button type="button" data-day-id="${day.id}" class="mobile-day-tab ${isSelected ? 'is-selected' : ''}">
               <span class="tab-day-code">${day.shortName}</span>
-              <span class="tab-day-tag">${isToday ? 'Hôm nay' : day.badge ? 'Lau nhà' : '•'}</span>
+              <span class="tab-day-tag">${subTagText}</span>
             </button>
           `;
         })
@@ -2691,8 +2707,15 @@ self.addEventListener('fetch', (event) => {
           renderScheduleViews();
           const targetId = appState.liveStatus.status === 'active' ? appState.liveStatus.item.id : appState.liveStatus.nextItem?.id;
           if (targetId) {
-            const visibleCard = Array.from(document.querySelectorAll(`[data-item-id="${targetId}"]`)).find((el) => el.offsetParent !== null);
-            if (visibleCard) visibleCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            requestAnimationFrame(() => {
+              const visibleCard = Array.from(document.querySelectorAll(`[data-item-id="${targetId}"]`)).find((el) => el.offsetParent !== null);
+              if (visibleCard) {
+                const navEl = document.getElementById('mobileDayNav');
+                const navOffset = navEl && navEl.offsetParent !== null ? navEl.offsetHeight + 12 : 90;
+                const y = visibleCard.getBoundingClientRect().top + window.scrollY - navOffset;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+              }
+            });
           }
         });
 
