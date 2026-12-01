@@ -1,0 +1,26 @@
+{
+  "name": "TKB Ca Đêm & Giấc Ngủ (20:00 - 03:00)",
+  "short_name": "TKB Ca Đêm",
+  "description": "Thời khóa biểu giấc ngủ, việc nhà và sinh hoạt ca đêm 20:00 - 03:00 cho gia đình, hoạt động offline hoàn toàn.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Cpath d='M124 44a56 56 0 1 0 24 106 48 48 0 0 1-24-106z' fill='%2338bdf8'/%3E%3Ccircle cx='138' cy='54' r='8' fill='%23facc15'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f172a'/%3E%3Cpath d='M330 118a148 148 0 1 0 64 282 128 128 0 0 1-64-282z' fill='%2338bdf8'/%3E%3Ccircle cx='368' cy='144' r='20' fill='%23facc15'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
